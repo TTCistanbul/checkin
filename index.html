@@ -2455,9 +2455,11 @@ function renderLeavePivot(){
     const L=leaveLedger(id);
     const mine=LEAVE_REQUESTS.filter(r=>r.empId===id && inScope(r.date));
     const personalH=mine.filter(r=>r.status==='approved' && r.type==='personal').reduce((a,r)=>a+Number(r.hours||0),0);
-    const offDates=new Set(mine.filter(r=>r.status==='approved' && r.type==='official').map(r=>r.date));
-    Object.keys(OFFICIAL_MARKS).forEach(k=>{ if(k.startsWith(id+'|') && inScope(k.split('|')[1])) offDates.add(k.split('|')[1]); });
-    const officialD=offDates.size;
+    /* 公假：按小時加總已核准假單；主控端整天標記（且當天沒有公假單）才以 1 天 = HOURS_PER_DAY 計 */
+    const offReqs=mine.filter(r=>r.status==='approved' && r.type==='official');
+    const offDates=new Set(offReqs.map(r=>r.date));
+    let officialH=offReqs.reduce((a,r)=>a+Number(r.hours||0),0);
+    Object.keys(OFFICIAL_MARKS).forEach(k=>{ const dt=k.split('|')[1]; if(k.startsWith(id+'|') && inScope(dt) && !offDates.has(dt)) officialH+=HOURS_PER_DAY; });
     const pendH=mine.filter(r=>r.status==='pending').reduce((a,r)=>a+Number(r.hours||0),0);
     let annualH=L.yearAnnualUsed, sickH=L.yearSickHours;
     if(monthSel!=='all'){
@@ -2468,12 +2470,12 @@ function renderLeavePivot(){
       const sd=new Set(ap.filter(r=>r.type==='sick_doc'||r.type==='sick').map(r=>r.date));
       Object.keys(SICK_MARKS).forEach(k=>{ const dt=k.split('|')[1]; if(k.startsWith(id+'|') && inScope(dt) && !sd.has(dt)) sickH+=HOURS_PER_DAY; });
     }
-    tot.annual+=annualH; tot.sick+=sickH; tot.personal+=personalH; tot.official+=officialD*HOURS_PER_DAY; tot.pending+=pendH;
+    tot.annual+=annualH; tot.sick+=sickH; tot.personal+=personalH; tot.official+=officialH; tot.pending+=pendH;
     return `<tr><td>${e.name||id}<br><span class="ident-meta">#${e.empNo||''}</span></td>
       <td class="mono">${d(annualH)}</td>
       <td class="mono">${d(sickH)}</td>
       <td class="mono">${d(personalH)}</td>
-      <td class="mono">${officialD}</td>
+      <td class="mono">${d(officialH)}</td>
       <td class="mono">${annualBalanceAsOf(e)}</td>
       <td class="mono">${d(L.annualUsed)}</td>
       <td class="mono"><b>${d(L.annualLeft)}</b></td>
