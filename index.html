@@ -959,6 +959,7 @@ const ALLOW_ADMIN_ANYWHERE = true;                 // 主控端不受 IP 限制�
 const BLOCK_IF_IP_UNKNOWN  = true;                 // 查不到 IP 時：true=擋下, false=放行
 let CLIENT_IP = null;
 let IP_STATE  = 'checking';   // checking | ok | blocked | error | off
+let IP_READY  = null;         // checkClientIP() 的 Promise：登入狀態還原時要先等它，才不會在「確認中」就被判成不在公司網路
 
 /* ---- 員工資料 ----
    ★ 帳號 = 姓名（大小寫不拘，也可以打四碼編號）
@@ -1804,6 +1805,10 @@ AUTH.onAuthStateChanged(async (user)=>{
       await AUTH.signOut(); return;
     }
     const me={ id:user.uid, ...snap.data() };
+    /* 重新整理時登入狀態常常比 IP 查詢先回來：員工要等 IP 確認完（最多 10 秒）再判斷 */
+    if(IP_STATE==='checking' && me.role!=='admin' && IP_READY){
+      await Promise.race([IP_READY, new Promise(r=>setTimeout(r,10000))]);
+    }
     if(!ipAllowedFor(me)){
       msg.className='msg err'; msg.textContent=ipBlockMessage();
       await AUTH.signOut(); return;
@@ -4588,7 +4593,7 @@ setInterval(tickClock,1000); tickClock();
 })();
 
 applyI18n();
-checkClientIP();
+IP_READY = checkClientIP();
 </script>
 </body>
 </html>
