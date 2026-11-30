@@ -906,9 +906,9 @@
    4. Account → General，複製 Public Key
    5. 把下面三個值換成你自己申請到的（換掉引號內容即可，其他都不用動）
    ============================================================ */
-const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
-const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+const EMAILJS_PUBLIC_KEY  = "mW14MHd58tMzFjKGb";
+const EMAILJS_SERVICE_ID  = "service_qep2tda";
+const EMAILJS_TEMPLATE_ID = "template_2gfzp8m";
 const LEAVE_NOTIFY_EMAIL  = "evatzeng@taitra.org.tw";   // 員工送出假單 → 寄到 Eva
 const EMAILJS_CONFIGURED  = ![EMAILJS_PUBLIC_KEY,EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID].some(v=>v.startsWith('YOUR_'));
 if(window.emailjs && EMAILJS_CONFIGURED){ emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); }
