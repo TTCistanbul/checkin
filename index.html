@@ -2078,7 +2078,10 @@ function collectDays(id){
 function weekdayLabel(dateStr){ const d=new Date(dateStr+'T00:00:00'); return (LANG==='zh-Hant'?WEEKDAY:WEEKDAY_EN)[d.getDay()]; }
 
 function renderEmpLog(id){
-  const rows = collectDays(id).map(date=>{
+  /* 只顯示上方「月份」選的那個月（同時也是 PDF 下載的月份）；沒選就用本月 */
+  const ymEl=document.getElementById('empYm');
+  const ym=(ymEl && ymEl.value) || currentYm();
+  const rows = collectDays(id).filter(date=>date.startsWith(ym+'-')).map(date=>{
     const st=dayStatus(id,date);
     const rec = ATT[`${id}|${date}`];
     let inTxt='—',outTxt='—',hrsTxt='—';
@@ -2097,7 +2100,7 @@ function renderEmpLog(id){
   }).join('');
   document.getElementById('empLogTable').innerHTML=`
     <tr><th>${t('th_date')}</th><th>${t('th_weekday')}</th><th>${t('th_in')}</th><th>${t('th_out')}</th><th>${t('th_hours')}(24H)</th><th>${t('th_status')}</th></tr>
-    ${rows}`;
+    ${rows || `<tr><td colspan="6" style="color:#8a94a0">${LANG==='zh-Hant'?'這個月沒有紀錄':'No records this month'}</td></tr>`}`;
 }
 
 /* ---- 打卡：單一按鈕。今天還沒有上班時間 → 上班；有了 → 下班（可重按，以最後一次為準）。
@@ -3149,6 +3152,7 @@ document.getElementById('dailyDate').addEventListener('change',renderDaily);
 document.getElementById('drillEmp').addEventListener('change',e=>{ DRILL_ID=e.target.value; renderDaily(); });
 document.getElementById('drillYm').value=currentYm();
 document.getElementById('empYm').value=currentYm();
+document.getElementById('empYm').addEventListener('change',()=>{ if(CURRENT && CURRENT.role==='employee') renderEmpLog(CURRENT.id); });
 document.getElementById('drillPdfBtn').onclick=()=>{ if(DRILL_ID) exportOnePdf(DRILL_ID,'drillYm'); };
 document.getElementById('drillPdfAllBtn').onclick=()=>exportAllPdf('drillYm');
 document.getElementById('drillCsvBtn').onclick=()=>exportAll('drillYm');
