@@ -938,7 +938,7 @@ function notifyLeaveDecision(r,status){
   emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
     to_email: emp.email,
     subject: ok ? `İzin talebiniz onaylandı / Leave approved — ${r.date}` : `İzin talebiniz reddedildi / Leave rejected — ${r.date}`,
-    message: `Merhaba ${emp.name||''},\n\n${r.date} ${time} tarihli izin talebiniz ${ok?'ONAYLANDI':'REDDEDİLDİ'}.\nYour leave request for ${r.date} ${time} has been ${ok?'APPROVED':'REJECTED'}.\n\nhttps://ttcistanbul.github.io/checkin/`
+    message: `Merhaba ${emp.name||''},\n\n${r.date} ${time} tarihli izin talebiniz ${ok?'ONAYLANDI':'REDDEDİLDİ'}.\nYour leave request for ${r.date} ${time} has been ${ok?'APPROVED':'REJECTED'}.${ok?'':'\n\nTalebi sistemde düzenleyip tekrar gönderebilirsiniz (İzin → Edit & resubmit).\nYou can edit and resubmit it in the system (Leave → Edit & resubmit).'}\n\nhttps://ttcistanbul.github.io/checkin/`
   }).catch(err=>console.error('[emailjs]',err));
 }
 </script>
@@ -2552,19 +2552,53 @@ document.getElementById('submitReqBtn').onclick=async ()=>{
 function minToHHMM(min){ return `${pad(Math.floor(min/60))}:${pad(min%60)}`; }
 function reqStatusPill(st){ return `<span class="pill ${st}">${t('rs_'+st)}</span>`; }
 function renderMyRequests(id){
-  const list=LEAVE_REQUESTS.filter(r=>r.empId===id).sort((a,b)=>b.reqId-a.reqId);
+  const list=LEAVE_REQUESTS.filter(r=>r.empId===id).sort((a,b)=> a.date===b.date ? 0 : (a.date<b.date?1:-1));
+  const zh=LANG==='zh-Hant';
+  /* 被駁回的假單：可以「修改後重送」（帶回表單、送出一張新的）；
+     同一天同時段已經有待審核／已核准的假單，就表示已經重新送出了 */
+  const action=r=>{
+    if(r.status!=='rejected') return '';
+    if(findOverlapReq(id,r.date,r.startMin,r.endMin)) return `<span style="color:#8a94a0;font-size:12px">${zh?'已重新送出':'Resubmitted'}</span>`;
+    return `<button type="button" class="btn-mini" onclick="editRejectedReq('${String(r.reqId).replace(/'/g,'')}')">${zh?'✏️ 修改後重送':'✏️ Edit & resubmit'}</button>`;
+  };
   const rows=list.map(r=>`<tr>
     <td class="mono">${r.date}</td>
     <td class="type-${r.type}">${typeLabel(r.type)}</td>
     <td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td>
     <td class="mono">${r.hours}</td>
     <td>${reqStatusPill(r.status)}</td>
-    <td>${r.note||''}</td>
+    <td>${(r.note||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</td>
+    <td>${action(r)}</td>
   </tr>`).join('');
   document.getElementById('myReqTable').innerHTML=`
-    <tr><th>${t('date')}</th><th>${t('leave_type')}</th><th>${t('time_range')}</th><th>${t('hours_unit')}</th><th>${t('th_status')}</th><th>${t('note_col')}</th></tr>
-    ${rows||`<tr><td colspan="6" style="color:#8a94a0">${t('no_requests')}</td></tr>`}`;
+    <tr><th>${t('date')}</th><th>${t('leave_type')}</th><th>${t('time_range')}</th><th>${t('hours_unit')}</th><th>${t('th_status')}</th><th>${t('note_col')}</th><th></th></tr>
+    ${rows||`<tr><td colspan="7" style="color:#8a94a0">${t('no_requests')}</td></tr>`}`;
 }
+/* 把被駁回的假單帶回請假表單，讓員工修改後重新送出（送出的是一張新的待審核假單） */
+window.editRejectedReq=(reqId)=>{
+  const r=LEAVE_REQUESTS.find(x=>String(x.reqId)===String(reqId));
+  if(!r || !CURRENT || r.empId!==CURRENT.id || r.status!=='rejected') return;
+  const whole = r.startMin===shiftMin(SHIFT_START) && r.endMin===shiftMin(SHIFT_END);
+  const modeBtn=document.querySelector(`#reqMode button[data-m="${whole?'day':'hours'}"]`);
+  if(modeBtn) modeBtn.click();
+  const typeSel=document.getElementById('reqType');
+  if([...typeSel.options].some(o=>o.value===r.type)) typeSel.value=r.type;
+  document.getElementById('reqDate').value=r.date;
+  document.getElementById('reqStart').value=minToHHMM(r.startMin);
+  document.getElementById('reqEnd').value=minToHHMM(r.endMin);
+  document.getElementById('reqNote').value=r.note||'';
+  initDatePicker('reqDate','reqDateWrap');
+  initTimePicker('reqStart','reqStartWrap');
+  initTimePicker('reqEnd','reqEndWrap');
+  updateReqFormVisibility();
+  const msg=document.getElementById('reqMsg');
+  msg.className='msg';
+  msg.textContent = LANG==='zh-Hant'
+    ? `已帶入 ${r.date} 被駁回的假單，修改後按「送出」重新申請。`
+    : `Your rejected request for ${r.date} is loaded. Change what you need, then submit again.`;
+  const form=document.getElementById('submitReqBtn');
+  if(form && form.scrollIntoView) form.closest('.card, section, div').scrollIntoView({behavior:'smooth',block:'start'});
+};
 
 function updatePendingBadge(){
   const b=document.getElementById('pendingBadge');
