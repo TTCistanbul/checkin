@@ -63,6 +63,12 @@
     padding:4px 11px; background:#fff; font-weight:700; cursor:pointer; width:auto;
   }
   .role-badge{ cursor:default; background:var(--navy); color:#fff; border-color:var(--navy); }
+  /* 主控端：以員工身分預覽 */
+  .preview-sel{ font:inherit; font-size:13px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--navy); max-width:170px; }
+  .preview-bar{ position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#fff7e0; border:1px solid #f0c36d; color:#6b4a00; font-size:14px; }
+  .preview-bar button{ font:inherit; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; border:0; background:var(--navy); color:#fff; cursor:pointer; }
+  body.previewing #empUI .btn-punch, body.previewing #submitReqBtn, body.previewing #changePwBtn, body.previewing #rcESubmit{ opacity:.45; }
 
   .card{
     background:rgba(255,255,255,0.94); border:1px solid var(--line); border-radius:8px;
@@ -491,9 +497,15 @@
         <span class="clock" id="liveClock">--:--:--</span>
         <span class="db-state" id="dbState"></span>
         <span class="role-badge" id="roleBadge">—</span>
+        <select class="preview-sel" id="previewSel" style="display:none" title="以員工身分預覽"></select>
         <button class="lang-toggle" id="langToggle">EN</button>
         <button class="btn-ghost" id="logoutBtn" data-i18n="logout">登出</button>
       </div>
+    </div>
+
+    <div class="preview-bar" id="previewBar" style="display:none">
+      <span id="previewBarTxt"></span>
+      <button type="button" id="previewExitBtn">回主控端</button>
     </div>
 
     <!-- ===== EMPLOYEE UI ===== -->
@@ -897,7 +909,7 @@
 const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
-const LEAVE_NOTIFY_EMAIL  = "istanbul@taitra.org.tw";
+const LEAVE_NOTIFY_EMAIL  = "evatzeng@taitra.org.tw";   // 員工送出假單 → 寄到 Eva
 const EMAILJS_CONFIGURED  = ![EMAILJS_PUBLIC_KEY,EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID].some(v=>v.startsWith('YOUR_'));
 if(window.emailjs && EMAILJS_CONFIGURED){ emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); }
 /* 送出請假申請後呼叫：尚未設定 EmailJS 前會自動略過（在 console 留一行提醒），不影響假單照常送出 */
@@ -1259,6 +1271,7 @@ function applyI18n(){
   if(CURRENT){
     const rb=document.getElementById('roleBadge');
     if(rb) rb.textContent = CURRENT.role==='admin'?t('role_admin'):t('role_emp');
+    if(typeof isPreviewing==='function' && isPreviewing()) applyRoleView();   // 預覽提示條也要換語言
   }
   renderIpBanner();
   // 每個區塊各自 try/catch：任何一塊出錯都不會擋住其他表格換語言
@@ -1606,6 +1619,23 @@ function leaveLedger(empId){
   };
 }
 function remainingLeave(empId){ return leaveLedger(empId).annualLeft; }
+/* 特休額度檢查：只管「特休」假別（事假是先扣特休、不夠的算無薪，所以不擋）。
+   會不會扣到特休，跟 leaveLedger 的規則一致：主控端設定的餘額基準日之前的假單不扣。 */
+function deductsAnnual(empId,date){
+  const emp=EMPLOYEES[empId]||{};
+  return annualRemainingSeedHours(emp)==null || !date || date>=annualBalanceAsOf(emp);
+}
+function pendingAnnualHours(empId, exceptReqId){
+  return LEAVE_REQUESTS
+    .filter(r=>r.empId===empId && r.status==='pending' && r.type==='annual' && String(r.reqId)!==String(exceptReqId) && deductsAnnual(empId,r.date))
+    .reduce((t,r)=>t+(Number(r.hours)||0),0);
+}
+function fmtLeaveHours(h){
+  h=Math.round(h*2)/2;
+  const d=Math.floor(h/HOURS_PER_DAY), rest=Math.round((h-d*HOURS_PER_DAY)*2)/2;
+  if(LANG==='zh-Hant') return `${h} 小時${d?`（${d} 天${rest?` ${rest} 小時`:''}）`:''}`;
+  return `${h} h${d?` (${d} day${d>1?'s':''}${rest?` ${rest} h`:''})`:''}`;
+}
 /* ---- 時間工具 ---- */
 function fmtTime(ms){ if(ms==null) return '—'; const d=new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function shiftMin(hhmm){ const [h,m]=hhmm.split(':').map(Number); return h*60+m; }
@@ -1791,6 +1821,7 @@ let UNSUBS=[];
 function stopListeners(){ UNSUBS.forEach(fn=>{ try{fn();}catch(e){} }); UNSUBS=[]; }
 AUTH.onAuthStateChanged(async (user)=>{
   if(!user){
+    endPreviewState();
     stopListeners(); CURRENT=null; EMPLOYEES={};
     document.getElementById('appView').style.display='none';
     document.getElementById('loginView').style.display='block';
@@ -1819,6 +1850,8 @@ AUTH.onAuthStateChanged(async (user)=>{
     document.getElementById('empUI').style.display = CURRENT.role==='employee'?'block':'none';
     document.getElementById('adminUI').style.display = CURRENT.role==='admin'?'block':'none';
     document.getElementById('roleBadge').textContent = CURRENT.role==='admin'?t('role_admin'):t('role_emp');
+    document.getElementById('previewSel').style.display = CURRENT.role==='admin'?'':'none';
+    setLang(savedLang(CURRENT.id) || (CURRENT.role==='employee' ? 'en' : 'zh-Hant'));
     startListeners();
   }catch(err){
     console.error('[profile]',err);
@@ -1877,8 +1910,13 @@ document.getElementById('loginBtn').onclick=doLogin;
 document.getElementById('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 document.getElementById('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 document.getElementById('logoutBtn').onclick=()=>{ AUTH.signOut(); };
+/* 語言：員工預設英文、主控端預設中文；自己切換過就記在這台裝置（每個帳號分開記） */
+const LANG_KEY = id=>'checkin_lang_'+id;
+function savedLang(id){ try{ const v=localStorage.getItem(LANG_KEY(id)); return v==='en'||v==='zh-Hant'?v:null; }catch(e){ return null; } }
+function setLang(l){ if(l && l!==LANG){ LANG=l; applyI18n(); if(document.getElementById('reqDateLabel')) updateReqFormVisibility(); } }
 function toggleLang(){
   LANG = LANG==='zh-Hant'?'en':'zh-Hant';
+  if(CURRENT && !(typeof isPreviewing==='function' && isPreviewing())){ try{ localStorage.setItem(LANG_KEY(CURRENT.id),LANG); }catch(e){} }
   applyI18n();
   if(document.getElementById('reqDateLabel')) updateReqFormVisibility();
 }
@@ -1910,8 +1948,94 @@ function renderAdminTodo(){
     const tab=document.querySelector(`#adminUI .tab[data-tab="${b.dataset.go}"]`); if(tab) tab.click();
   });
 }
+/* ============================================================
+   主控端：以員工身分預覽（只能看，不能操作）
+   把 CURRENT 暫時換成該員工，員工畫面就照常算出他的額度、假單、收據；
+   主控端的資料監聽本來就讀全部資料，不需要重連。
+   預覽期間所有寫入資料庫的動作都會被擋（見 installPreviewWriteGuard）。
+   ============================================================ */
+let ADMIN_SELF=null;
+let ADMIN_LANG=null;   // 進預覽前主控端用的語言
+const isPreviewing=()=>!!ADMIN_SELF;
+function previewBlocked(msgEl){
+  if(!isPreviewing()) return false;
+  const txt = LANG==='zh-Hant' ? '預覽中，只能看、不能操作。' : 'Preview only — actions are disabled.';
+  if(msgEl){ msgEl.className='msg err'; msgEl.textContent=txt; } else uiAlert(txt);
+  return true;
+}
+function renderPreviewSel(){
+  const sel=document.getElementById('previewSel');
+  if(!sel) return;
+  const admin = ADMIN_SELF || CURRENT;
+  if(!admin || admin.role!=='admin'){ sel.style.display='none'; return; }
+  sel.style.display='';
+  const ids=Object.keys(EMPLOYEES).filter(id=>EMPLOYEES[id].role==='employee')
+    .sort((a,b)=>String(EMPLOYEES[a].empNo||'').localeCompare(String(EMPLOYEES[b].empNo||'')));
+  const head = LANG==='zh-Hant' ? '👁 員工預覽…' : '👁 Preview as…';
+  sel.innerHTML=`<option value="">${head}</option>`+ids.map(id=>`<option value="${id}">${(EMPLOYEES[id].name||id).replace(/[<>&"]/g,'')}</option>`).join('');
+  sel.value = isPreviewing() ? CURRENT.id : '';
+}
+function applyRoleView(){
+  const emp = CURRENT && CURRENT.role==='employee';
+  document.getElementById('empUI').style.display = emp?'block':'none';
+  document.getElementById('adminUI').style.display = emp?'none':'block';
+  document.body.classList.toggle('previewing', isPreviewing());
+  const bar=document.getElementById('previewBar');
+  bar.style.display = isPreviewing() ? 'flex' : 'none';
+  if(isPreviewing()){
+    document.getElementById('previewBarTxt').textContent = LANG==='zh-Hant'
+      ? `👁 預覽中：${CURRENT.name||CURRENT.id} 登入後看到的畫面（只能看，不能操作）`
+      : `👁 Previewing what ${CURRENT.name||CURRENT.id} sees (view only)`;
+    document.getElementById('previewExitBtn').textContent = LANG==='zh-Hant' ? '回主控端' : 'Back to admin';
+  }
+  document.getElementById('roleBadge').textContent = isPreviewing()
+    ? (LANG==='zh-Hant'?'預覽中':'Preview') : (CURRENT.role==='admin'?t('role_admin'):t('role_emp'));
+  renderPreviewSel();
+}
+function enterPreview(id){
+  const admin = ADMIN_SELF || CURRENT;
+  const e = EMPLOYEES[id];
+  if(!admin || admin.role!=='admin' || !e) return;
+  if(!ADMIN_SELF){ ADMIN_SELF=CURRENT; ADMIN_LANG=LANG; }
+  CURRENT = { ...e, id, role:'employee' };
+  if(LANG!=='en'){ LANG='en'; applyI18n(); }   // 員工登入預設是英文，預覽也用英文
+  applyRoleView();
+  try{ rcInitForm(); }catch(err){ console.error('[preview rc]',err); }
+  renderAll();
+  window.scrollTo(0,0);
+}
+function exitPreview(){
+  if(!ADMIN_SELF) return;
+  CURRENT=ADMIN_SELF; ADMIN_SELF=null;
+  if(ADMIN_LANG && LANG!==ADMIN_LANG){ LANG=ADMIN_LANG; applyI18n(); }
+  ADMIN_LANG=null;
+  applyRoleView();
+  try{ rcInitForm(); }catch(err){ console.error('[preview rc]',err); }
+  renderAll();
+  window.scrollTo(0,0);
+}
+function endPreviewState(){
+  ADMIN_SELF=null;
+  document.body.classList.remove('previewing');
+  const bar=document.getElementById('previewBar'); if(bar) bar.style.display='none';
+  const sel=document.getElementById('previewSel'); if(sel) sel.style.display='none';
+}
+document.getElementById('previewSel').onchange=e=>{ const v=e.target.value; if(v) enterPreview(v); else exitPreview(); };
+document.getElementById('previewExitBtn').onclick=exitPreview;
+/* 安全網：預覽期間，任何寫入 Firestore 的呼叫都直接拒絕 */
+(function installPreviewWriteGuard(){
+  const fs=firebase.firestore;
+  const deny=()=>Promise.reject(Object.assign(new Error('preview-read-only'),{code:'preview-read-only'}));
+  const wrap=(proto,names)=>{ if(!proto) return; names.forEach(n=>{ const orig=proto[n]; if(typeof orig!=='function') return;
+    proto[n]=function(...a){ return isPreviewing() ? deny() : orig.apply(this,a); }; }); };
+  wrap(fs.DocumentReference && fs.DocumentReference.prototype, ['set','update','delete']);
+  wrap(fs.CollectionReference && fs.CollectionReference.prototype, ['add']);
+  wrap(fs.WriteBatch && fs.WriteBatch.prototype, ['commit']);
+})();
+
 function renderAll(){
   if(!CURRENT) return;
+  safe(renderPreviewSel,'previewSel');
   if(CURRENT.role==='employee'){
     safe(renderEmployee,'employee');
   }else{
@@ -1996,6 +2120,7 @@ async function punch(){
   if(!CURRENT || PUNCHING) return;
   const flash=document.getElementById('clockFlash'), btn=document.getElementById('btnPunch');
   flash.className='clock-flash';
+  if(isPreviewing()){ flash.classList.add('err'); flash.textContent = LANG==='zh-Hant' ? '預覽中，不能打卡。' : 'Preview only — cannot clock in/out.'; return; }
   if(IP_LOCK_ENABLED && CURRENT.role!=='admin' && IP_STATE!=='ok'){
     flash.classList.add('err'); flash.textContent=ipBlockMessage(); return;
   }
@@ -2020,6 +2145,7 @@ async function punch(){
 document.getElementById('changePwBtn').onclick=async ()=>{
   const v=document.getElementById('newPw').value.trim();
   const msg=document.getElementById('pwMsg');
+  if(previewBlocked(msg)) return;   // 預覽時改密碼會改到主控端自己的密碼，一定要擋
   msg.className='msg err';
   if(v.length<6){ msg.textContent=t('pw_too_short'); return; }
   try{
@@ -2350,6 +2476,7 @@ function findOverlapReq(empId,date,s,e,excludeId){
 let SUBMITTING_REQ=false;
 document.getElementById('submitReqBtn').onclick=async ()=>{
   if(SUBMITTING_REQ) return;
+  if(previewBlocked(document.getElementById('reqMsg'))) return;
   const empId=CURRENT.id;
   const type=document.getElementById('reqType').value;
   const multi=document.getElementById('reqMultiDay').checked;
@@ -2373,6 +2500,19 @@ document.getElementById('submitReqBtn').onclick=async ()=>{
       ? `${c.date} 已經有一筆${typeLabel(c.r.type)}假單（${minToHHMM(c.r.startMin)}–${minToHHMM(c.r.endMin)}，${t('rs_'+c.r.status)}），時段重疊，不能重複申請。`
       : `You already have a ${typeLabel(c.r.type)} request on ${c.date} (${minToHHMM(c.r.startMin)}–${minToHHMM(c.r.endMin)}, ${t('rs_'+c.r.status)}) that overlaps. Duplicate requests are not allowed.`;
     return;
+  }
+  /* 特休時數不夠就不能送：本次申請 + 審核中的特休，不可超過目前剩餘 */
+  if(type==='annual'){
+    const need=workDays.filter(d=>deductsAnnual(empId,d)).length*hrsPerDay;
+    const left=remainingLeave(empId), pend=pendingAnnualHours(empId);
+    const avail=Math.max(0,left-pend);
+    if(need>avail+1e-9){
+      msg.classList.add('err');
+      msg.textContent = LANG==='zh-Hant'
+        ? `特休時數不夠，不能送出。本次申請 ${fmtLeaveHours(need)}，可用 ${fmtLeaveHours(avail)}（剩餘 ${fmtLeaveHours(left)}${pend?`，其中 ${fmtLeaveHours(pend)} 已在審核中`:''}）。`
+        : `Not enough annual leave. This request: ${fmtLeaveHours(need)}, available: ${fmtLeaveHours(avail)} (balance ${fmtLeaveHours(left)}${pend?`, ${fmtLeaveHours(pend)} already pending`:''}).`;
+      return;
+    }
   }
   const note=document.getElementById('reqNote').value.trim();
   const rangeTxt = workDays.length>1 ? `${workDays[0]} ~ ${workDays[workDays.length-1]}（${workDays.length}）` : workDays[0];
@@ -2606,7 +2746,21 @@ document.getElementById('reqEditSave').onclick=async ()=>{
   }catch(err){ console.error('[editReq]',err); msg.textContent=t('save_fail'); }
   btn.disabled=false;
 };
-window.approveReq=(reqId)=>setReqStatus(reqId,'approved');
+window.approveReq=(reqId)=>{
+  /* 核准前再檢查一次特休額度（員工送出後，餘額可能已被其他假單用掉） */
+  const r=findReq(reqId);
+  if(r && r.type==='annual' && r.status!=='approved' && deductsAnnual(r.empId,r.date)){
+    const left=remainingLeave(r.empId);
+    if((Number(r.hours)||0)>left+1e-9){
+      const name=(EMPLOYEES[r.empId]||{}).name||r.empId;
+      uiAlert(LANG==='zh-Hant'
+        ? `${name} 的特休只剩 ${fmtLeaveHours(left)}，這張 ${r.date} 的假單要 ${fmtLeaveHours(r.hours)}，不能核准。\n可以駁回，或按「編輯」改成事假後再核准。`
+        : `${name} has only ${fmtLeaveHours(left)} of annual leave left; this ${r.date} request needs ${fmtLeaveHours(r.hours)}. Reject it, or edit it to personal leave first.`);
+      return;
+    }
+  }
+  return setReqStatus(reqId,'approved');
+};
 window.rejectReq =(reqId)=>setReqStatus(reqId,'rejected');
 window.resetReq  =(reqId)=>setReqStatus(reqId,'pending');
 function afterReqChange(r){
@@ -3796,6 +3950,7 @@ async function rcUploadOne(file, meta){
     origName:file.name||'', status:'submitted', createdAt:firebase.firestore.FieldValue.serverTimestamp() });
 }
 async function rcSubmit(p){
+  if(previewBlocked($id(p+'Msg'))) return;
   const msg=$id(p+'Msg'), btn=$id(p+'Submit');
   const files=RC_PENDING[p]||[];
   msg.className='msg err';
@@ -4118,7 +4273,7 @@ function rcInitFilters(){
   $id('rcCsvBtn').onclick=()=>rcDownloadBlob(new Blob(['﻿'+rcCsv(rcFiltered())],{type:'text/csv;charset=utf-8;'}), `receipts_${$id('rcFMonth').value||'all'}.csv`);
 }
 function rcFiltered(){
-  if(!rcIsAdmin()) return RECEIPTS;
+  if(!rcIsAdmin()) return RECEIPTS.filter(r=>r.uid===CURRENT.id);   // 員工本來就只讀得到自己的；預覽時主控端讀得到全部，所以要篩
   const ym=$id('rcFMonth').value, who=$id('rcFEmp').value, st=$id('rcFStatus').value, ac=$id('rcFAcct').value||'all', pj=$id('rcFProj').value||'all';
   return RECEIPTS.filter(r=>
     (!ym || rcClaimMonth(r)===ym) &&
