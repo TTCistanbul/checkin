@@ -54,3 +54,21 @@ match /attendance/{docId} {
 
 - `inIp` / `outIp`：打卡當下的來源 IP
 - `inVia` / `outVia`：`server` 表示經由打卡伺服器
+
+---
+
+# 排程器設定（ttc-scheduler）
+
+GitHub 免費排程常延遲好幾小時或整天沒跑。這個 Worker 每 5 分鐘醒來一次，準時叫 GitHub 執行：
+日報（07:25／08:55／10:25）、提醒信（平日 08:15）、週報（週一 12:05）、任務備份（週日 22:15）、單據備份（每天 03:10）。
+
+1. GitHub：Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+   - Resource owner：`TTCistanbul`；Repository access：Only select → `news`、`task`、`receipts-backup`
+   - Permissions → Repository permissions → **Actions：Read and write**
+   - Expiration 選最長，記下到期日
+2. Cloudflare：Workers & Pages → Create → Create Worker（Hello World）→ 名稱 `ttc-scheduler` → Deploy → Edit code，貼上 `worker/scheduler-worker.js` 全文 → Deploy
+3. Settings → Variables and Secrets：
+   - Secret `GITHUB_TOKEN`：第 1 步的權杖
+   - Secret `EMAILJS_PRIVATE_KEY`（可不設）：觸發失敗時寄信通知
+4. Settings → Triggers → Cron Triggers → Add：`*/5 * * * *`
+5. 打開 Worker 網址：三個 repo 都顯示「✓ 權杖可以使用」就完成了
