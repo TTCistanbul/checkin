@@ -1707,7 +1707,8 @@ function isFullDay(inMs,outMs){
 
 /* ---- Session ---- */
 let CURRENT=null; // employee object
-let SERVER_SKEW=0;  // 伺服器時間 − 手機時間（毫秒），只用來提醒手機時間不準
+let SERVER_SKEW=0;
+let IPV6_SEEN='';   // 打卡伺服器看到的 IPv6（公司名單還沒有 IPv6 時，暫時改用 IPv4 判斷並走備援打卡）  // 伺服器時間 − 手機時間（毫秒），只用來提醒手機時間不準
 
 function personSvg(){ return `<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>`; }
 function avatarInner(url){ return (url&&url.trim())? `<img class="avatar" src="${url}" style="width:100%;height:100%;border:none" onerror="this.replaceWith(document.createRange().createContextualFragment('${personSvg().replace(/'/g,"\\'")}'))">` : personSvg(); }
@@ -1741,7 +1742,12 @@ async function checkClientIP(){
     try{
       const r=await fetch(PUNCH_URL.replace(/\/+$/,'')+'/status',{cache:'no-store'});
       const j=await r.json();
-      if(j && j.ip){ CLIENT_IP=j.ip; IP_STATE=j.inOffice?'ok':'blocked'; SERVER_SKEW=(j.serverMs||Date.now())-Date.now(); renderIpBanner(); return; }
+      if(j && j.ip){
+        SERVER_SKEW=(j.serverMs||Date.now())-Date.now();
+        // 打卡伺服器看到的是 IPv6，而公司名單只有 IPv4：先改用 IPv4 查詢判斷（等公司 IPv6 加進伺服器名單後就不會走到這裡）
+        if(!j.inOffice && String(j.ip).includes(':')){ IPV6_SEEN=j.ip; }
+        else { CLIENT_IP=j.ip; IP_STATE=j.inOffice?'ok':'blocked'; renderIpBanner(); return; }
+      }
     }catch(e){ /* 打卡伺服器連不上，退回一般 IP 查詢（只影響畫面提示，真正打卡仍由伺服器把關） */ }
   }
   const sources=['https://api.ipify.org?format=json','https://api64.ipify.org?format=json','https://ipapi.co/json/'];
@@ -2188,6 +2194,10 @@ async function punchViaServer(flash, btn){
     const j = await r.json().catch(()=>({}));
     if(!r.ok || !j.ok){
       flash.classList.add('err');
+      if(j.error==='not_in_office' && String(j.ip||'').includes(':') && IP_STATE==='ok'){
+        console.warn('[clock/server] 伺服器看到 IPv6，不在名單；IPv4 判斷在公司 → 暫用備援打卡', j.ip);
+        return await punchDirectFallback(flash);
+      }
       if(j.error==='not_in_office'){ IP_STATE='blocked'; CLIENT_IP=j.ip||CLIENT_IP; renderIpBanner(); flash.textContent=t('ip_need_office')+(j.ip||'?'); }
       else if(j.error==='bad_token'){ flash.textContent = zh ? '登入已過期，請重新整理頁面後再打卡。' : 'Your login expired. Please reload the page and try again.'; }
       else if(j.error==='server_error' || r.status>=500 || !j.error){ console.warn('[clock/server] 伺服器錯誤，改用備援', j); return await punchDirectFallback(flash); }
