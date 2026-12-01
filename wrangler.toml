@@ -1,0 +1,9 @@
+# Cloudflare Worker「ttc-punch」（打卡伺服器）的設定。
+# ttc-punch 在 Cloudflare 連動了這個 GitHub repo：每次推送到 main，Cloudflare 會自動重新部署。
+# 沒有這個檔案時，Cloudflare 會把整個 repo 當成靜態網站部署，打卡伺服器就被蓋掉了（2026-12-01 發生過）。
+name = "ttc-punch"
+main = "worker/punch-worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+# 保留在 Cloudflare 主控台設定的變數（ALLOWED_IPS），部署時不要清掉；Secret（FIREBASE_SERVICE_ACCOUNT）本來就會保留
+keep_vars = true

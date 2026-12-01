@@ -2190,7 +2190,7 @@ async function punchViaServer(flash, btn){
       flash.classList.add('err');
       if(j.error==='not_in_office'){ IP_STATE='blocked'; CLIENT_IP=j.ip||CLIENT_IP; renderIpBanner(); flash.textContent=t('ip_need_office')+(j.ip||'?'); }
       else if(j.error==='bad_token'){ flash.textContent = zh ? '登入已過期，請重新整理頁面後再打卡。' : 'Your login expired. Please reload the page and try again.'; }
-      else if(j.error==='server_error' || r.status>=500){ console.warn('[clock/server] 伺服器錯誤，改用備援', j); return await punchDirectFallback(flash); }
+      else if(j.error==='server_error' || r.status>=500 || !j.error){ console.warn('[clock/server] 伺服器錯誤，改用備援', j); return await punchDirectFallback(flash); }
       else flash.textContent = t('save_fail') + (j.error ? ' ('+j.error+')' : '');
       return;
     }
