@@ -1265,7 +1265,10 @@ Object.assign(I18N['en'],{
   rc_item_photo:"Item photo", rc_item_missing:"Item photo needed", rc_item_upload:"📸 Upload", rc_item_replace:"Replace", rc_item_view:"View", rc_item_del:"Remove", rc_item_del_confirm:"Remove this item photo?", rc_item_bad:"Please choose an image file for the item photo."
 });
 
-let LANG='zh-Hant';
+// 預設中文介面的人：Eva、Tasha；其他人一律預設英文（自己切換過就照自己的選擇）
+const ZH_DEFAULT_EMAILS = ['evatzeng@taitra.org.tw','tasha@taitra.org.tw'];
+// 登入畫面還不知道是誰：沿用這台裝置上次登入者的語言，第一次用預設英文
+let LANG=(function(){ try{ const v=localStorage.getItem('checkin_login_lang'); return v==='zh-Hant'||v==='en'?v:'en'; }catch(e){ return 'en'; } })();
 const t=k=>(I18N[LANG]&&I18N[LANG][k])||k;
 function applyI18n(){
   document.documentElement.lang=LANG;
@@ -1864,7 +1867,9 @@ AUTH.onAuthStateChanged(async (user)=>{
     document.getElementById('adminUI').style.display = CURRENT.role==='admin'?'block':'none';
     document.getElementById('roleBadge').textContent = CURRENT.role==='admin'?t('role_admin'):t('role_emp');
     document.getElementById('previewSel').style.display = CURRENT.role==='admin'?'':'none';
-    setLang(savedLang(CURRENT.id) || (CURRENT.role==='employee' ? 'en' : 'zh-Hant'));
+    const myMail=((user && user.email)||CURRENT.email||'').toLowerCase();
+    setLang(savedLang(CURRENT.id) || (ZH_DEFAULT_EMAILS.includes(myMail) ? 'zh-Hant' : 'en'));
+    try{ localStorage.setItem('checkin_login_lang', LANG); }catch(e){}
     startListeners();
   }catch(err){
     console.error('[profile]',err);
@@ -1923,7 +1928,7 @@ document.getElementById('loginBtn').onclick=doLogin;
 document.getElementById('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 document.getElementById('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 document.getElementById('logoutBtn').onclick=()=>{ AUTH.signOut(); };
-/* 語言：員工預設英文、主控端預設中文；自己切換過就記在這台裝置（每個帳號分開記） */
+/* 語言：Eva、Tasha 預設中文，其他人預設英文；自己切換過就記在這台裝置（每個帳號分開記） */
 const LANG_KEY = id=>'checkin_lang_'+id;
 function savedLang(id){ try{ const v=localStorage.getItem(LANG_KEY(id)); return v==='en'||v==='zh-Hant'?v:null; }catch(e){ return null; } }
 function setLang(l){ if(l && l!==LANG){ LANG=l; applyI18n(); if(document.getElementById('reqDateLabel')) updateReqFormVisibility(); } }
