@@ -969,7 +969,11 @@ const GRACE_MINUTES=10;   // 遲到緩衝：超過窗尾 08:30 再加 10 分（0
 const IP_LOCK_ENABLED      = true;                 // 要暫時關掉改成 false
 const ALLOWED_IPS          = ["78.168.69.*"];      // 可多筆；* 為萬用字元，也可寫完整 IP "78.168.69.113"
 const ALLOW_ADMIN_ANYWHERE = true;                 // 主控端不受 IP 限制（出差時仍可登入）
-const BLOCK_IF_IP_UNKNOWN  = true;                 // 查不到 IP 時：true=擋下, false=放行
+const BLOCK_IF_IP_UNKNOWN  = true;
+// 打卡伺服器（Cloudflare Worker，程式在 worker/punch-worker.js）。
+// 填了之後：打卡時間用伺服器時鐘、公司 IP 由伺服器判斷，手機改時間或繞過網頁都沒用。
+// 留空 = 沿用舊方式（網頁自己查 IP、用手機時間）。
+const PUNCH_URL            = '';                 // 查不到 IP 時：true=擋下, false=放行
 let CLIENT_IP = null;
 let IP_STATE  = 'checking';   // checking | ok | blocked | error | off
 let IP_READY  = null;         // checkClientIP() 的 Promise：登入狀態還原時要先等它，才不會在「確認中」就被判成不在公司網路
@@ -1700,6 +1704,7 @@ function isFullDay(inMs,outMs){
 
 /* ---- Session ---- */
 let CURRENT=null; // employee object
+let SERVER_SKEW=0;  // 伺服器時間 − 手機時間（毫秒），只用來提醒手機時間不準
 
 function personSvg(){ return `<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>`; }
 function avatarInner(url){ return (url&&url.trim())? `<img class="avatar" src="${url}" style="width:100%;height:100%;border:none" onerror="this.replaceWith(document.createRange().createContextualFragment('${personSvg().replace(/'/g,"\\'")}'))">` : personSvg(); }
@@ -1729,6 +1734,13 @@ function renderIpBanner(){
 }
 async function checkClientIP(){
   if(!IP_LOCK_ENABLED){ IP_STATE='off'; renderIpBanner(); return; }
+  if(PUNCH_URL){
+    try{
+      const r=await fetch(PUNCH_URL.replace(/\/+$/,'')+'/status',{cache:'no-store'});
+      const j=await r.json();
+      if(j && j.ip){ CLIENT_IP=j.ip; IP_STATE=j.inOffice?'ok':'blocked'; SERVER_SKEW=(j.serverMs||Date.now())-Date.now(); renderIpBanner(); return; }
+    }catch(e){ /* 打卡伺服器連不上，退回一般 IP 查詢（只影響畫面提示，真正打卡仍由伺服器把關） */ }
+  }
   const sources=['https://api.ipify.org?format=json','https://api64.ipify.org?format=json','https://ipapi.co/json/'];
   for(const url of sources){
     try{
@@ -2128,6 +2140,7 @@ async function punch(){
   if(IP_LOCK_ENABLED && CURRENT.role!=='admin' && IP_STATE!=='ok'){
     flash.classList.add('err'); flash.textContent=ipBlockMessage(); return;
   }
+  if(PUNCH_URL){ return punchViaServer(flash, btn); }
   const now=new Date(), date=ymd(now), nowMs=now.getTime();
   const r=todayRec(), kind = r.inMs ? 'out' : 'in';
   const payload={ uid:CURRENT.id, date };
@@ -2146,6 +2159,38 @@ async function punch(){
     PUNCHING=false; btn.disabled=false; renderToday();
   }
 }
+/* 經由打卡伺服器打卡：時間、IP 都由伺服器決定並寫入 */
+async function punchViaServer(flash, btn){
+  const zh = LANG==='zh-Hant';
+  PUNCHING=true; btn.disabled=true;
+  document.getElementById('punchLbl').textContent=t('saving');
+  try{
+    const idToken = await AUTH.currentUser.getIdToken();
+    const r = await fetch(PUNCH_URL.replace(/\/+$/,'')+'/punch', { method:'POST', headers:{ Authorization:'Bearer '+idToken } });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || !j.ok){
+      flash.classList.add('err');
+      if(j.error==='not_in_office'){ IP_STATE='blocked'; CLIENT_IP=j.ip||CLIENT_IP; renderIpBanner(); flash.textContent=t('ip_need_office')+(j.ip||'?'); }
+      else if(j.error==='bad_token'){ flash.textContent = zh ? '登入已過期，請重新整理頁面後再打卡。' : 'Your login expired. Please reload the page and try again.'; }
+      else flash.textContent = t('save_fail') + (j.error ? ' ('+j.error+')' : '');
+      return;
+    }
+    const key=`${CURRENT.id}|${j.date}`;
+    ATT[key] = { ...(ATT[key]||{}), [j.kind==='in'?'inMs':'outMs']: j.ms };   // 先顯示，資料庫監聽稍後會再同步
+    flash.classList.add('ok');
+    flash.textContent='✓ '+(j.kind==='in'?t('clocked_in_at'):t('clocked_out_at'))+fmtTime(j.ms);
+    if(Math.abs(j.ms-Date.now())>120000){
+      flash.textContent += zh ? '（提醒：你的手機時間不準，打卡以伺服器時間為準）' : ' (Note: your phone clock is off; the server time was used.)';
+    }
+  }catch(err){
+    console.error('[clock/server]',err);
+    flash.classList.add('err');
+    flash.textContent = zh ? '連不上打卡伺服器，請確認網路後再試；一直不行請告訴 Eva。' : 'Cannot reach the clock-in server. Check your connection and try again, or tell Eva.';
+  }finally{
+    PUNCHING=false; btn.disabled=false; renderToday();
+  }
+}
+
 document.getElementById('changePwBtn').onclick=async ()=>{
   const v=document.getElementById('newPw').value.trim();
   const msg=document.getElementById('pwMsg');
