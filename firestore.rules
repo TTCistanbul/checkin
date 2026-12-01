@@ -1,0 +1,141 @@
+rules_version = '2';
+
+// Firebase 專案 office-checkin-855a6 的完整 Firestore 規則
+// 用到這個資料庫的網頁：打卡系統（ttcistanbul.github.io/checkin）、任務追蹤表（ttcistanbul.github.io/task）
+// 沒有寫在這裡的集合，一律拒絕讀寫。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────── 共用判斷 ─────────
+    function signedIn() {
+      return request.auth != null;
+    }
+    // 有員工資料（employees/{uid}）的登入者
+    function isEmployee() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/employees/$(request.auth.uid));
+    }
+    // 打卡系統的主控端
+    function isAdmin() {
+      return isEmployee()
+        && get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.role == 'admin';
+    }
+    // 任務追蹤表的超級管理員
+    function isTaskManager() {
+      return signedIn()
+        && request.auth.token.email in ['evatzeng@taitra.org.tw', 'tasha@taitra.org.tw'];
+    }
+    // 時間戳記（毫秒）必須跟資料庫的時間差不到 3 分鐘：手機改時間打卡會被拒絕
+    function nearNow(ms) {
+      return ms is int && math.abs(ms - request.time.toMillis()) < 180000;
+    }
+
+    // ───────── 打卡系統 ─────────
+
+    // 員工資料：登入的員工都能讀（畫面要顯示姓名、頭像）；只有主控端能新增、修改、刪除
+    match /employees/{empId} {
+      allow read: if isEmployee() || (signedIn() && request.auth.uid == empId);
+      allow write: if isAdmin();
+    }
+
+    // 打卡紀錄
+    match /attendance/{docId} {
+      allow read: if isAdmin()
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+
+      // ▼▼▼ 過渡期：同事的瀏覽器直接打卡（打卡伺服器出問題時的備援）▼▼▼
+      // 只能打自己的、時間必須是「現在」、已經打過的上班時間不能改。
+      // 確認打卡伺服器正常（紀錄上都是 inVia: "server"）之後，把這一段整段刪掉，
+      // 同事就只能經由打卡伺服器打卡（公司 IP 才真正擋得住）。
+      allow create: if isEmployee()
+        && request.resource.data.uid == request.auth.uid
+        && docId == request.auth.uid + '_' + request.resource.data.date
+        && request.resource.data.keys().hasOnly(['uid', 'date', 'inMs', 'inVia', 'outMs', 'outVia'])
+        && (!('inMs' in request.resource.data) || nearNow(request.resource.data.inMs))
+        && (!('outMs' in request.resource.data) || nearNow(request.resource.data.outMs));
+      allow update: if isEmployee()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inMs', 'inVia', 'outMs', 'outVia'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['inMs'])
+            || (resource.data.get('inMs', null) == null && nearNow(request.resource.data.inMs)))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['outMs'])
+            || nearNow(request.resource.data.outMs));
+      // ▲▲▲ 過渡期結束 ▲▲▲
+    }
+
+    // 假單：同事只能讀、送出自己的（送出時一定是待審核）；核准、駁回、修改、刪除只有主控端
+    match /requests/{reqId} {
+      allow read: if isAdmin()
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin()
+        || (isEmployee()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+
+    // 報帳單據：同事只能讀、上傳自己的；還沒確認（verified）之前可以自己修改或刪除，
+    // 但不能把狀態改成已確認、不能改成別人的
+    match /receipts/{rid} {
+      allow read: if isAdmin()
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin()
+        || (isEmployee()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'submitted');
+      allow update: if isAdmin()
+        || (isEmployee()
+            && resource.data.uid == request.auth.uid
+            && resource.data.status != 'verified'
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == resource.data.status
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verifiedBy', 'verifiedAt']));
+      allow delete: if isAdmin()
+        || (isEmployee()
+            && resource.data.uid == request.auth.uid
+            && resource.data.status != 'verified');
+    }
+
+    // 單據檔案（照片、PDF 切成很多段存）：跟著單據的擁有者
+    match /receiptFiles/{fid} {
+      allow read, delete: if isAdmin()
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow create, update: if isAdmin()
+        || (isEmployee() && request.resource.data.uid == request.auth.uid);
+    }
+
+    // 系統設定（計畫清單、AI 金鑰、買方抬頭）：只有主控端
+    match /config/{cfgId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ───────── 任務追蹤表 ─────────
+
+    match /taskTracker/{taskId} {
+      // 超級管理員（Eva、Tasha）：全部可以讀寫
+      allow read, write: if isTaskManager();
+      // 員工：可以讀人物名單（才知道自己是誰、顏色）
+      allow read: if isEmployee() && taskId == '_members';
+      // 員工：只能讀、新增指派給自己 email 的任務
+      allow read: if isEmployee()
+        && resource.data.assigneeEmail == request.auth.token.email;
+      allow create: if isEmployee()
+        && request.resource.data.assigneeEmail == request.auth.token.email;
+      // 員工可以編輯、打勾結案；不能改主管的補充說明、不能刪除任務；進度紀錄只能增加、不能刪
+      allow update: if isEmployee()
+        && resource.data.assigneeEmail == request.auth.token.email
+        && request.resource.data.assigneeEmail == request.auth.token.email
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['managerNotes', 'managerNotesEn', 'deleted', 'deletedAt', 'deletedBy'])
+        && request.resource.data.get('log', []).size() >= resource.data.get('log', []).size();
+    }
+
+    // 一對一面談紀錄：只有 Eva
+    match /oneOnOne/{docId} {
+      allow read, write: if signedIn()
+        && request.auth.token.email == 'evatzeng@taitra.org.tw';
+    }
+  }
+}
