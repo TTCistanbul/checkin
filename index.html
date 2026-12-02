@@ -1645,6 +1645,8 @@ function fmtLeaveHours(h){
   return `${h} h${d?` (${d} day${d>1?'s':''}${rest?` ${rest} h`:''})`:''}`;
 }
 /* ---- 時間工具 ---- */
+/* 管理端：這次打卡是誰寫的。🛡 打卡伺服器（時間可信）；📱 手機備援（時間來自手機，可能被改）；舊紀錄沒有標記 */
+function viaMark(v){ if(v==='server') return ` <span title="${LANG==='zh-Hant'?'打卡伺服器記錄（時間可信）':'Recorded by the punch server'}">🛡</span>`; if(v==='client') return ` <span title="${LANG==='zh-Hant'?'手機備援記錄（時間來自手機）':'Recorded by the phone (fallback)'}">📱</span>`; return ''; }
 function fmtTime(ms){ if(ms==null) return '—'; const d=new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function shiftMin(hhmm){ const [h,m]=hhmm.split(':').map(Number); return h*60+m; }
 function hoursBetween(inMs,outMs){
@@ -1911,7 +1913,7 @@ function startListeners(){
     qs.forEach(d=>{
       const r=d.data(); if(!r||!r.uid||!r.date) return;
       const key=`${r.uid}|${r.date}`;
-      if(r.inMs!=null||r.outMs!=null) ATT[key]={ inMs:r.inMs??null, outMs:r.outMs??null };
+      if(r.inMs!=null||r.outMs!=null) ATT[key]={ inMs:r.inMs??null, outMs:r.outMs??null, inVia:r.inVia||'', outVia:r.outVia||'' };
       if(r.status==='leave')     LEAVE_MARKS[key]=true;
       if(r.status==='business')  BIZ_MARKS[key]=true;
       if(r.status==='sick_doc')  SICK_MARKS[key]='doc';
@@ -3191,11 +3193,11 @@ function renderDaily(){
       inState=outState=`<span class="pill holiday">${holidayShort(holidayOf(date))}</span>`;
     }else{
       if(rec && rec.inMs){
-        inTxt=fmtTime(rec.inMs);
+        inTxt=fmtTime(rec.inMs)+viaMark(rec.inVia);
         inState = st==='business'
           ? `<span class="pill biz">${t('st_business')}</span>`
           : (isLate(rec.inMs,id,date)?`<span class="pill late">${t('st_late')}</span>`:`<span class="pill ok">${t('st_normal')}</span>`);
-        if(rec.outMs){ outTxt=fmtTime(rec.outMs); outState= st==='business'?`<span class="pill biz">${t('st_business')}</span>`:`<span class="pill ok">${t('st_normal')}</span>`; hrs=fmtHMS(hoursBetween(rec.inMs,rec.outMs)); }
+        if(rec.outMs){ outTxt=fmtTime(rec.outMs)+viaMark(rec.outVia); outState= st==='business'?`<span class="pill biz">${t('st_business')}</span>`:`<span class="pill ok">${t('st_normal')}</span>`; hrs=fmtHMS(hoursBetween(rec.inMs,rec.outMs)); }
         else { outState=`<span class="pill">${t('st_pending')}</span>`; }
       }
     }
@@ -3466,7 +3468,7 @@ function renderDrill(id){
     const rec=ATT[`${id}|${date}`];
     let inTxt='—',outTxt='—',hrsTxt='—';
     if(!noPunchDay(st) && rec && rec.inMs){
-      inTxt=fmtTime(rec.inMs); outTxt=rec.outMs?fmtTime(rec.outMs):'—';
+      inTxt=fmtTime(rec.inMs)+viaMark(rec.inVia); outTxt=rec.outMs?fmtTime(rec.outMs)+viaMark(rec.outVia):'—';
       if(rec.outMs) hrsTxt=fmtHMS(hoursBetween(rec.inMs,rec.outMs));
     }
     return `<tr>
