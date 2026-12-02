@@ -285,6 +285,9 @@
   .cal-cell.leave .cal-hrs{ color:var(--leave); font-size:12px; }
   .cal-cell.biz{ background:#e2eefb; border-color:#bcd7f5; }
   .cal-cell.biz .cal-hrs{ color:#1665c0; font-size:11px; }
+  .cal-cell.working{ background:#eef6ff; border-color:#bcd7f5; }
+  .cal-cell.working .cal-hrs{ color:#1665c0; font-size:12px; }
+  .cal-badge.working{ background:#1665c0; }
   .cal-badge{ position:absolute; top:6px; right:7px; width:9px; height:9px; border-radius:50%; }
   .cal-badge.green{ background:var(--good); } .cal-badge.red{ background:var(--bad); } .cal-badge.leave{ background:var(--leave); } .cal-badge.biz{ background:#1665c0; }
 
@@ -302,6 +305,7 @@
   .ov-table td.ov-absent{ background:#fbe0da; color:#8f1d10; font-weight:800; }
   .ov-table td.ov-biz{ background:#e2eefb; color:#1665c0; font-weight:800; }
   .ov-table td.ov-holiday{ background:#efeafb; color:#5b3fa8; font-weight:800; }
+  .ov-table td.ov-working{ background:#e2eefb; color:#1665c0; font-weight:800; }
   .ov-table td.ov-missing{ background:#fbe0da; color:var(--bad); font-weight:800; }
   .cal-total{ margin-top:14px; padding:12px 16px; background:var(--navy-soft); border-radius:8px; font-size:14px; display:flex; justify-content:space-between; align-items:center; }
   .cal-total b{ color:var(--navy); font-family:var(--mono); font-size:16px; }
@@ -1066,7 +1070,7 @@ const I18N = {
     f_all:"全部", f_pending:"待審核", f_approved:"已核准", f_rejected:"已駁回",
     type_annual:"特休", type_sick:"病假", type_personal:"事假",
     type_sick_doc:"病假（有證明）", type_absent:"曠職", type_official:"公假", m_official:"公假（不算工作日）", st_official:"公假",
-    m_sick:"病假", st_sick:"病假", st_missing:"缺卡",
+    m_sick:"病假", st_sick:"病假", st_missing:"缺卡", st_working:"上班中",
     m_sick_doc:"病假（有證明）", m_absent:"曠職（缺席／無醫生證明）",
     st_sick_doc:"病假·有證明", st_absent:"曠職",
     calc_hours:"計算時數", time_range:"時段", note_col:"備註", no_requests:"目前沒有假單",
@@ -1167,7 +1171,7 @@ const I18N = {
     f_all:"All", f_pending:"Pending", f_approved:"Approved", f_rejected:"Rejected",
     type_annual:"Annual", type_sick:"Sick", type_personal:"Personal",
     type_sick_doc:"Sick (with report)", type_absent:"Absent", type_official:"Official leave", m_official:"Official leave (not a work day)", st_official:"Official leave",
-    m_sick:"Sick leave", st_sick:"Sick", st_missing:"Missing",
+    m_sick:"Sick leave", st_sick:"Sick", st_missing:"Missing", st_working:"At work",
     m_sick_doc:"Sick leave (with report)", m_absent:"Absent (no doctor's report)",
     st_sick_doc:"Sick·report", st_absent:"Absent",
     calc_hours:"Hours", time_range:"Time", note_col:"Note", no_requests:"No requests yet",
@@ -1291,6 +1295,8 @@ const WEEKDAY = ['日','一','二','三','四','五','六'];
 const WEEKDAY_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function pad(n){ return String(n).padStart(2,'0'); }
 function ymd(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+/* 今天還沒結束：只有上班卡 = 上班中；過了當天還沒有下班卡才算缺卡 */
+const isTodayStr=date=>date===ymd(new Date());
 
 /* 產生本月假資料：工作日隨機上下班時間，穿插幾天遲到/休假 */
 const LEAVE_MARKS = {}; // key: id|date -> true  （休假，主控端標記）
@@ -3056,6 +3062,10 @@ function renderMonthCalendar(){
       eff='holiday';
       cls+=' holiday'; badge='<span class="cal-badge holiday"></span>';
       hrsHtml=`<span class="cal-hrs">${holidayShort(h)} ✓</span>`;
+    } else if(rec && rec.inMs && !rec.outMs && isTodayStr(date)){
+      eff='working';
+      cls+=' working'; badge='<span class="cal-badge working"></span>';
+      hrsHtml=`<span class="cal-hrs">${t('st_working')}</span>`;
     } else if(rec && rec.inMs && !rec.outMs && dd<=now){
       cnt.missing++; eff='missing';
       cls+=' red'; badge='<span class="cal-badge red"></span>';
@@ -3098,10 +3108,10 @@ document.getElementById('calNext').onclick=()=>{ CAL_M++; if(CAL_M>11){CAL_M=0;C
 
 /* --- 總覽儀表板（全體員工 × 整月，一格一天）--- */
 let OV_Y, OV_M;
-const OV_CODE = { work:'出', leave:'休', biz:'差', sick_doc:'病', official:'公', absent:'曠', holiday:'國', missing:'缺' };
+const OV_CODE = { work:'出', leave:'休', biz:'差', sick_doc:'病', official:'公', absent:'曠', holiday:'國', missing:'缺', working:'班' };
 function ovCodeLabel(key){
   return { work:t('lg_green'), leave:t('lg_leave'), biz:t('lg_biz'), sick_doc:t('st_sick_doc'), official:t('st_official'),
-           absent:t('st_absent'), holiday:t('st_holiday'), missing:t('lg_red') }[key] || '';
+           absent:t('st_absent'), holiday:t('st_holiday'), missing:t('lg_red'), working:t('st_working') }[key] || '';
 }
 function renderOverviewDashboard(){
   const n=new Date();
@@ -3138,6 +3148,7 @@ function renderOverviewDashboard(){
       else if(st==='business'){ code=OV_CODE.biz; cls='ov-biz'; statusKey='biz'; }
       else if(rec && rec.inMs && rec.outMs && dd<=n){ code=OV_CODE.work; cls='ov-work'; statusKey='work'; }
       else if(holidayOf(date)){ code=OV_CODE.holiday; cls='ov-holiday'; statusKey='holiday'; }
+      else if(rec && rec.inMs && !rec.outMs && isTodayStr(date)){ code=OV_CODE.working; cls='ov-working'; statusKey='working'; }
       else if(rec && rec.inMs && !rec.outMs && dd<=n){ code=OV_CODE.missing; cls='ov-missing'; statusKey='missing'; }
       const title = code ? `${date} ${ovCodeLabel(statusKey)}` : date;
       rows+=`<td class="${weekend?'weekend':''} ${cls}" title="${title}">${code}</td>`;
@@ -3254,7 +3265,7 @@ function statusTextFor(id,date){
   const h=holidayOf(date);
   const rec=ATT[`${id}|${date}`];
   if(!rec && h) return holidayShort(h);
-  if(rec && rec.inMs && !rec.outMs) return t('st_missing');
+  if(rec && rec.inMs && !rec.outMs) return isTodayStr(date)?t('st_working'):t('st_missing');
   if(rec && rec.inMs) return isLate(rec.inMs,id,date)?t('st_late'):t('st_normal');
   return t('st_off');
 }
@@ -3349,7 +3360,7 @@ function empReportHtml(id,ym){
     else if(st==='leave') cnt.leave++;
     else if(st==='business') cnt.biz++;
     else if(rec && rec.inMs && rec.outMs) cnt.work++;
-    else if(rec && rec.inMs) cnt.missing++;
+    else if(rec && rec.inMs && !isTodayStr(date)) cnt.missing++;
     const d=new Date(date+'T00:00:00'), weekend=(d.getDay()===0||d.getDay()===6);
     return `<tr class="${weekend?'we':''}">
       <td class="mono">${date}</td><td>${weekdayLabel(date)}</td>
