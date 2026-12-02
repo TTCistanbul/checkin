@@ -7,3 +7,8 @@ compatibility_date = "2025-09-01"
 workers_dev = true
 # 保留在 Cloudflare 主控台設定的變數（ALLOWED_IPS），部署時不要清掉；Secret（FIREBASE_SERVICE_ACCOUNT）本來就會保留
 keep_vars = true
+
+# 公司網路（打卡伺服器用這個判斷「在公司」）。逗號分隔，* 為萬用字元。
+# IPv6 只寫前 4 段再加 *：手機會定期更換後半段位址，前半段才是公司網路固定的部分。
+[vars]
+ALLOWED_IPS = "78.168.69.*, 2a00:1d37:859:7600:*"
