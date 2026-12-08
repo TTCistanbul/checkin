@@ -844,6 +844,14 @@
     </div>
   </div>
 
+  <!-- 查假明細 Modal -->
+  <div id="leaveDetailModal" style="display:none; position:fixed; inset:0; background:rgba(20,40,70,0.35); z-index:50; align-items:center; justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="background:#fff; border-radius:10px; padding:20px; width:min(640px,94vw); max-height:88vh; overflow:auto; box-shadow:0 8px 30px rgba(0,0,0,0.2);">
+      <div id="leaveDetailBody"></div>
+      <div style="margin-top:12px;text-align:right"><button type="button" class="btn-mini" onclick="document.getElementById('leaveDetailModal').style.display='none'">✕ OK</button></div>
+    </div>
+  </div>
+
   <!-- 編輯假單 Modal -->
   <div id="reqEditModal" style="display:none; position:fixed; inset:0; background:rgba(20,40,70,0.35); z-index:50; align-items:center; justify-content:center;">
     <div style="background:#fff; border-radius:10px; padding:24px; width:min(380px,92vw); box-shadow:0 8px 30px rgba(0,0,0,0.2);">
@@ -1596,6 +1604,7 @@ function leaveLedger(empId){
   let yearAnnualUsedDisplay=0; // 「今年已請特休」儀表板顯示用：不管基準日，只要今年已核准、算特休類的就算進來
   let yearSickHours=0;    // 今年病假時數（請假單，不扣特休）
   let yearPersonalHours=0;
+  const detail=[];   // 查假明細用：每一筆核准假單怎麼處理
   LEAVE_REQUESTS
     .filter(r=>r.empId===empId && r.status==='approved' && r.type!=='official') // 公假不進任何額度
     .sort((a,b)=> a.date===b.date ? a.reqId-b.reqId : (a.date<b.date?-1:1))
@@ -1608,6 +1617,7 @@ function leaveLedger(empId){
       const fromAnnual = useAnnual ? Math.min(left, r.hours) : 0;
       left-=fromAnnual;
       const rest=r.hours-fromAnnual;
+      detail.push({ r, from:fromAnnual, leftAfter:left, why: !afterBalanceDate ? 'before' : (!isAnnualType ? 'sick' : (rest>0 ? 'short' : 'ok')) });
       if(rest>0) acc[accBucket(r.type)]+=rest;
       if(isThisYear(r.date)){
         yearAnnualUsed += fromAnnual;
@@ -1629,9 +1639,78 @@ function leaveLedger(empId){
   return {
     annualQuota, annualLeft:left, annualUsed:annualQuota-left,
     sick_doc:acc.sick_doc + sickMarkDays*HOURS_PER_DAY, personal:acc.personal,
-    yearAnnualUsed:yearAnnualUsedDisplay, yearSickHours, yearPersonalHours, bizDays
+    yearAnnualUsed:yearAnnualUsedDisplay, yearSickHours, yearPersonalHours, bizDays,
+    detail, balanceAsOf, hasManagedBalance, manualAnnual, manualSick
   };
 }
+/* 查假明細：起點 → 每一筆 → 目前剩餘，員工和主控端看到的是同一份 */
+function anniversaryAccrualList(emp){
+  const out=[];
+  if(!emp || !emp.hireDate || annualRemainingSeedHours(emp)==null) return out;
+  const from=new Date(annualBalanceAsOf(emp)+'T00:00:00'), hire=new Date(emp.hireDate+'T00:00:00');
+  const today=new Date(); today.setHours(0,0,0,0);
+  if(isNaN(from)||isNaN(hire)||from>=today) return out;
+  const maxYears=Math.max(0,today.getFullYear()-hire.getFullYear()+1);
+  for(let y=1;y<=maxYears;y++){
+    const ann=anniversaryDate(emp.hireDate,y);
+    if(!ann || ann<=from || ann>today) continue;
+    out.push({ date:ymd(ann), hours:statutoryDaysForServiceYears(y)*HOURS_PER_DAY });
+  }
+  return out;
+}
+function leaveDetailHtml(empId){
+  const zh=LANG==='zh-Hant';
+  const emp=EMPLOYEES[empId]||{};
+  const L=leaveLedger(empId);
+  const h=x=>{ const v=Math.round((Number(x)||0)*100)/100; return String(v); };
+  const dd=x=>(Math.round((Number(x)||0)/HOURS_PER_DAY*100)/100).toFixed(2);
+  const seed=annualRemainingSeedHours(emp);
+  const accr=anniversaryAccrualList(emp);
+  const accrTotal=accr.reduce((a,x)=>a+x.hours,0);
+  const typeName=ty=>typeLabel(ty);
+  const whyTxt={
+    before: zh?'基準日之前，已包含在起點':'before the start date (already in the start balance)',
+    sick:   zh?'不扣特休':'not deducted from annual leave',
+    short:  zh?'特休不足，超出部分不扣':'annual leave ran out',
+    ok: ''
+  };
+  let run = L.annualQuota;
+  const startRows = [];
+  if(seed!=null){
+    startRows.push(`<tr style="background:#f3f7fb"><td>${L.balanceAsOf}</td><td colspan="3"><b>${zh?'起點（主控端設定的特休剩餘）':'Start (balance set by admin)'}</b></td><td></td><td class="mono"><b>${h(seed)}</b></td></tr>`);
+    accr.forEach(a=>startRows.push(`<tr style="background:#f3f7fb"><td>${a.date}</td><td colspan="3">${zh?'到職周年，自動加特休':'Work anniversary: annual leave added'}</td><td class="mono">+${h(a.hours)}</td><td class="mono"></td></tr>`));
+  }
+  const reqRows = L.detail.map(x=>{
+    const r=x.r;
+    const deducted = x.from>0;
+    const row = `<tr${deducted?'':' style="color:#8a94a0"'}>
+      <td>${r.date}</td><td>${typeName(r.type)}</td>
+      <td class="mono" style="white-space:nowrap">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td>
+      <td class="mono">${h(r.hours)}</td>
+      <td class="mono">${deducted?'−'+h(x.from):'—'}</td>
+      <td class="mono">${deducted?`<b>${h(x.leftAfter)}</b>`:`<span style="font-size:11px">${whyTxt[x.why]||''}</span>`}</td></tr>`;
+    return row;
+  }).join('');
+  const offRows = LEAVE_REQUESTS.filter(r=>r.empId===empId && r.status==='approved' && r.type==='official')
+    .sort((a,b)=>a.date<b.date?-1:1)
+    .map(r=>`<tr style="color:#8a94a0"><td>${r.date}</td><td>${typeName('official')}</td><td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td><td class="mono">${h(r.hours)}</td><td class="mono">—</td><td style="font-size:11px">${zh?'公假：不扣任何額度':'official leave: no balance used'}</td></tr>`).join('');
+  const pend = LEAVE_REQUESTS.filter(r=>r.empId===empId && r.status==='pending').sort((a,b)=>a.date<b.date?-1:1);
+  const pendRows = pend.map(r=>`<tr style="color:#8a94a0"><td>${r.date}</td><td>${typeName(r.type)}</td><td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td><td class="mono">${h(r.hours)}</td><td class="mono">—</td><td style="font-size:11px">${zh?'審核中，核准後才扣':'pending: deducted once approved'}</td></tr>`).join('');
+  const thead = `<tr><th>${zh?'日期':'Date'}</th><th>${zh?'假別':'Type'}</th><th>${zh?'時段':'Time'}</th><th>${zh?'時數':'Hours'}</th><th>${zh?'扣特休':'Deducted'}</th><th>${zh?'剩餘（小時）':'Balance (h)'}</th></tr>`;
+  const manualNote = (L.manualAnnual||L.manualSick)
+    ? `<div class="hint" style="margin-top:8px">${zh?`系統上線前（今年 1–7 月）的手動補登：特休 ${h(L.manualAnnual)} 小時、病假 ${h(L.manualSick)} 小時。這些只用在「今年已請」的統計，不影響剩餘特休。`:`Manual back-fill before the system started: annual ${h(L.manualAnnual)} h, sick ${h(L.manualSick)} h. Used for the "taken this year" stats only; they do not change the balance.`}</div>` : '';
+  return `<div style="font-weight:800;font-size:16px;margin-bottom:4px">${emp.name||''} · ${zh?'特休明細':'Annual leave statement'}</div>
+    <div class="hint" style="margin-bottom:10px">${zh?'算法：起點 + 周年加假 − 起點日（含）之後已核准的特休／事假。1 天 = ':'Start + anniversary additions − approved annual/personal leave on or after the start date. 1 day = '}${HOURS_PER_DAY}${zh?' 小時。':' hours.'}</div>
+    <div class="tbl-scroll"><table class="ov-table" style="min-width:520px">${thead}${startRows.join('')}${reqRows}${offRows}${pendRows}
+      <tr style="background:#eaf3fb;font-weight:800"><td colspan="5">${zh?'目前特休剩餘':'Annual leave left now'}</td><td class="mono">${h(L.annualLeft)} ${zh?'小時':'h'}<br>= ${dd(L.annualLeft)} ${zh?'天':'days'}</td></tr></table></div>
+    ${seed==null?`<div class="hint" style="margin-top:8px">${zh?'這位員工還沒有設定起點，目前用法定天數扣除。':'No start balance set; using the statutory quota.'}</div>`:''}
+    ${manualNote}
+    <div class="hint" style="margin-top:8px">${zh?`病假（有證明，不扣特休）今年共 ${h(L.yearSickHours)} 小時（${dd(L.yearSickHours)} 天）。`:`Sick leave this year (not deducted from annual leave): ${h(L.yearSickHours)} h (${dd(L.yearSickHours)} days).`}</div>`;
+}
+window.showLeaveDetail=id=>{
+  document.getElementById('leaveDetailBody').innerHTML=leaveDetailHtml(id);
+  document.getElementById('leaveDetailModal').style.display='flex';
+};
 function remainingLeave(empId){ return leaveLedger(empId).annualLeft; }
 /* 特休額度檢查：只管「特休」假別（事假是先扣特休、不夠的算無薪，所以不擋）。
    會不會扣到特休，跟 leaveLedger 的規則一致：主控端設定的餘額基準日之前的假單不扣。 */
@@ -2338,7 +2417,8 @@ function quotaCardsHtml(id){
       <div class="qtag acc">${y}</div>
       <div class="qv">${bizDays} ${t('days_unit')}</div>
       <div class="qsub">${t('st_business')}</div>
-    </div>`;
+    </div>
+    <div style="grid-column:1/-1"><button type="button" class="btn-mini" onclick="showLeaveDetail('${id}')">📋 ${LANG==='zh-Hant'?'查假明細（怎麼算的）':'Leave statement (how it is calculated)'}</button></div>`;
 }
 function renderEmpLeavePage(id){
   populateReqTypeSelect();
