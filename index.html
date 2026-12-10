@@ -420,6 +420,9 @@
   .rc-elsewhere{ font-size:12px; background:#fff8e6; border:1px solid #f0d899; color:#7a5c00; border-radius:6px;
                  padding:8px 10px; margin:-4px 0 12px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .rc-acct-sel.empty{ border-color:#e6c65a; background:#fffaf0; }
+  .rc-up{ font-size:10px; color:#8a94a0; background:#eef1f4; border-radius:4px; padding:1px 4px; margin-left:2px; cursor:help; }
+  th.rc-sort{ cursor:pointer; user-select:none; white-space:nowrap; }
+  th.rc-sort:hover{ color:var(--navy); text-decoration:underline; }
   .pill.rc-ocr{ background:#e8e2fb; color:#5b3fa8; margin-left:4px; }
   .pill.rc-ocr-bad{ background:#f2e7e5; color:var(--bad); margin-left:4px; }
   .rc-edit input,.rc-edit select{ width:100%; padding:6px; border:1px solid var(--line); border-radius:4px; font-size:13px; min-width:70px; font-family:inherit; }
@@ -1233,7 +1236,7 @@ Object.assign(I18N['zh-Hant'],{
   etab_receipt:"報帳", tab_receipts:"報帳收據",
   rc_upload_title:"上傳收據", rc_my_title:"我的收據", rc_list_title:"收據清單",
   rc_take_photo:"📷 拍照", rc_choose_files:"📁 選照片／PDF",
-  rc_date:"收據日期", rc_vendor:"廠商／店家", rc_amount:"金額", rc_cat:"類別", rc_note:"用途說明（選填）",
+  rc_date:"發票日期", rc_vendor:"廠商／店家", rc_amount:"金額", rc_cat:"類別", rc_note:"用途說明（選填）",
   rc_multi_hint:"一次選多張時，日期、類別、用途會套用到每一張；廠商和金額之後在清單中逐筆補（標示「待補」）。",
   rc_submit:"上傳", rc_need_file:"請先拍照或選擇檔案。", rc_uploading:"上傳中…", rc_done:"已上傳",
   rc_fail:"上傳失敗，請檢查網路後再試一次。", rc_too_big:"PDF 超過 10MB，請壓縮後再上傳：", rc_not_uploaded:"{n} 個檔案沒有上傳（留在上方，可以處理後再按一次「上傳」）：", rc_why_big:"PDF 超過 10MB，請用掃描 App 的「壓縮／降低畫質」重新存一次，或改拍照上傳", rc_why_image:"無法讀取這張照片（可能是 HEIC 格式），請改用「拍照」或轉成 JPG", rc_why_net:"網路中斷或伺服器沒有回應，請再按一次「上傳」",
@@ -1241,7 +1244,7 @@ Object.assign(I18N['zh-Hant'],{
   rc_cat_transport:"交通", rc_cat_meals:"餐費", rc_cat_office:"文具辦公", rc_cat_postage:"郵電快遞",
   rc_cat_entertain:"交際招待", rc_cat_misc:"雜支",
   rc_st_submitted:"待確認", rc_st_verified:"已確認", rc_missing:"待補",
-  rc_simple_hint:"拍照或選照片／PDF（可一次選多張），按「上傳」就完成了。", rc_up_date:"上傳日期", rc_ai_tip:"AI 自動辨識填入，請核對", rc_ocr_wait:"AI 辨識中", rc_ocr_bad:"AI 無法辨識，請手動補", rc_reocr:"重新辨識", rc_pm_title:"📁 管理計畫編號", rc_pm_name:"計畫名稱", rc_pm_used:"使用中", rc_pm_empty:"還沒有計畫編號，從下面新增。", rc_pm_newcode:"新的計畫編號", rc_pm_add:"新增", rc_pm_needcode:"請輸入計畫編號。", rc_pm_dup:"這個計畫編號已經存在。", rc_pm_orphans:"以下編號有收據在用、但不在清單裡，可以用上面的新增補回：", rc_pm_rename_confirm:"有 {n} 張收據使用「{a}」，會一起改成「{b}」。確定嗎？", rc_pm_del_used:"有 {n} 張收據使用「{a}」，刪除後這些收據會變成「未指定計畫」。確定刪除嗎？", rc_pm_del:"確定刪除計畫編號「{a}」？", rc_else_a:"另有 {n} 張待確認的收據，報帳月份不在 {m}：", rc_claim:"報帳月份", rc_claim_short:"報帳", rc_else_all:"顯示全部月份", pv_title:"📊 支出彙總", pv_from:"報帳月份 從", pv_to:"到", pv_rows:"列", pv_cols:"欄", pv_cur:"幣別", pv_verified_only:"只算已確認", pv_this_month:"本月", pv_this_year:"今年", pv_all_time:"全部期間", pv_swap:"⇄ 列欄互換", pv_csv:"⬇ 匯出彙總 CSV", pv_total:"合計", pv_empty:"這段期間沒有可計算的金額。", pv_note_cur:"另有 {n} 張是其他幣別（切換「幣別」查看）", pv_note_noamt:"{n} 張沒有金額，未計入", pv_click_hint:"點任一格可看組成的收據明細。", rc_proj:"計畫編號", rc_proj_none:"— 選擇計畫 —", rc_proj_unset:"未指定計畫", rc_proj_add:"＋ 新增計畫編號…", rc_proj_prompt_code:"新的計畫編號：", rc_proj_prompt_name:"計畫名稱（選填，方便辨認）：", rc_buyer_car:"本中心（公務車）", rc_plate:"公務車車牌", rc_buyer_prompt_plates:"本中心公務車車牌（用逗號分隔）。沒印買方的單據上，車牌對到其中一台就判定是本中心：", bm_title:"🔍 抬頭與稅號比對", bm_intro:"下面是 AI 從所有單據讀到的買方（抬頭）與買方稅號。開給本中心的正式發票，買方稅號應該都一樣——出現最多、名稱是本中心的那個，就是本中心稅號。只有名稱已被認定為本中心的那一組，才能「設為本中心稅號」，避免誤把別家公司的稅號設進來。", bm_current_vkn:"目前設定的本中心稅號", bm_vkn_seen:"已在發票上找到這個稅號", bm_vkn_unseen:"還沒有任何發票印這個稅號，請再確認", bm_names:"名稱關鍵字", bm_suspect:"這些稅號的抬頭是本中心名稱，但跟目前設定的稅號不同，可能才是本中心真正的稅號：", bm_buyer_name:"買方名稱（抬頭）", bm_buyer_vkn:"買方稅號", bm_count:"張數", bm_result:"比對結果", bm_by_vkn:"本中心（稅號相符）", bm_by_name:"本中心（名稱相符）", bm_current:"目前設定", bm_variants:"寫法", bm_set_vkn:"設為本中心稅號", bm_add_name:"加入本中心名稱", bm_empty:"還沒有讀到任何買方資料。", bm_nobuyer:"另有 {n} 張沒印買方（收銀小票），其中 {c} 張是公務車", bm_unread:"{n} 張還沒讀抬頭", bm_confirm_vkn:"把本中心稅號從 {old} 改成 {new}（抬頭：{name}）？所有收據會立即重新比對。", bm_done_vkn:"本中心稅號已改為 {v}", bm_prompt_name:"加入本中心名稱關鍵字（買方名稱包含這段文字就算本中心，可以刪短一點）：", rc_buyer:"抬頭", rc_buyer_ours:"本中心", rc_buyer_other:"非本中心", rc_buyer_none:"無抬頭", rc_buyer_none_tip:"單據上沒有印買方（收銀小票常見），請依報帳規定判斷是否可用", rc_f_buyer:"抬頭需確認", rc_buyer_cfg:"本中心抬頭", rc_buyer_novkn:"尚未設定稅號", rc_buyer_set:"抬頭比對設定", rc_buyer_prompt_vkn:"本中心的稅號（VKN，10 位數字）。發票上的買方稅號跟這個一樣，就判定是開給本中心：", rc_buyer_prompt_names:"本中心在發票上可能出現的名稱（用逗號分隔）。買方名稱包含其中任何一個，也判定是本中心：", rc_acct:"會計科目", rc_acct_none:"— 選擇科目 —", rc_acct_unset:"未選科目", rc_legacy:"舊分類，請改選科目", rc_ai_off:"AI 自動辨識尚未啟用。", rc_ai_on:"AI 自動辨識已啟用", rc_ai_idle:"新收據會在你打開這頁時自動辨識", rc_ai_waiting:"待辨識", rc_ai_setkey:"設定 Gemini 金鑰", rc_ai_changekey:"更換金鑰", rc_ai_prompt_key:"貼上 Gemini API 金鑰（只存在資料庫、只有主控端讀得到；留空按確定＝停用 AI）", rc_ai_badkey:"Gemini 金鑰無效，請按「更換金鑰」重新設定", rc_ai_rules:"讀不到 AI 設定：請確認 Firestore 規則已加上 config 那一段", rc_ai_busy:"AI 正在處理其他收據，請稍候再試", rc_th_person:"經手人", rc_th_note:"用途", rc_th_status:"狀態", rc_th_action:"操作",
+  rc_simple_hint:"拍照或選照片／PDF（可一次選多張），按「上傳」就完成了。", rc_up_date:"上傳日期", rc_date_upload:"上傳日", rc_date_upload_tip:"這是上傳當天的日期，AI 還沒從發票讀到日期；可按「編輯」手動改", rc_sort_tip:"點一下切換：新→舊／舊→新", rc_ai_tip:"AI 自動辨識填入，請核對", rc_ocr_wait:"AI 辨識中", rc_ocr_bad:"AI 無法辨識，請手動補", rc_reocr:"重新辨識", rc_pm_title:"📁 管理計畫編號", rc_pm_name:"計畫名稱", rc_pm_used:"使用中", rc_pm_empty:"還沒有計畫編號，從下面新增。", rc_pm_newcode:"新的計畫編號", rc_pm_add:"新增", rc_pm_needcode:"請輸入計畫編號。", rc_pm_dup:"這個計畫編號已經存在。", rc_pm_orphans:"以下編號有收據在用、但不在清單裡，可以用上面的新增補回：", rc_pm_rename_confirm:"有 {n} 張收據使用「{a}」，會一起改成「{b}」。確定嗎？", rc_pm_del_used:"有 {n} 張收據使用「{a}」，刪除後這些收據會變成「未指定計畫」。確定刪除嗎？", rc_pm_del:"確定刪除計畫編號「{a}」？", rc_else_a:"另有 {n} 張待確認的收據，報帳月份不在 {m}：", rc_claim:"報帳月份", rc_claim_short:"報帳", rc_else_all:"顯示全部月份", pv_title:"📊 支出彙總", pv_from:"報帳月份 從", pv_to:"到", pv_rows:"列", pv_cols:"欄", pv_cur:"幣別", pv_verified_only:"只算已確認", pv_this_month:"本月", pv_this_year:"今年", pv_all_time:"全部期間", pv_swap:"⇄ 列欄互換", pv_csv:"⬇ 匯出彙總 CSV", pv_total:"合計", pv_empty:"這段期間沒有可計算的金額。", pv_note_cur:"另有 {n} 張是其他幣別（切換「幣別」查看）", pv_note_noamt:"{n} 張沒有金額，未計入", pv_click_hint:"點任一格可看組成的收據明細。", rc_proj:"計畫編號", rc_proj_none:"— 選擇計畫 —", rc_proj_unset:"未指定計畫", rc_proj_add:"＋ 新增計畫編號…", rc_proj_prompt_code:"新的計畫編號：", rc_proj_prompt_name:"計畫名稱（選填，方便辨認）：", rc_buyer_car:"本中心（公務車）", rc_plate:"公務車車牌", rc_buyer_prompt_plates:"本中心公務車車牌（用逗號分隔）。沒印買方的單據上，車牌對到其中一台就判定是本中心：", bm_title:"🔍 抬頭與稅號比對", bm_intro:"下面是 AI 從所有單據讀到的買方（抬頭）與買方稅號。開給本中心的正式發票，買方稅號應該都一樣——出現最多、名稱是本中心的那個，就是本中心稅號。只有名稱已被認定為本中心的那一組，才能「設為本中心稅號」，避免誤把別家公司的稅號設進來。", bm_current_vkn:"目前設定的本中心稅號", bm_vkn_seen:"已在發票上找到這個稅號", bm_vkn_unseen:"還沒有任何發票印這個稅號，請再確認", bm_names:"名稱關鍵字", bm_suspect:"這些稅號的抬頭是本中心名稱，但跟目前設定的稅號不同，可能才是本中心真正的稅號：", bm_buyer_name:"買方名稱（抬頭）", bm_buyer_vkn:"買方稅號", bm_count:"張數", bm_result:"比對結果", bm_by_vkn:"本中心（稅號相符）", bm_by_name:"本中心（名稱相符）", bm_current:"目前設定", bm_variants:"寫法", bm_set_vkn:"設為本中心稅號", bm_add_name:"加入本中心名稱", bm_empty:"還沒有讀到任何買方資料。", bm_nobuyer:"另有 {n} 張沒印買方（收銀小票），其中 {c} 張是公務車", bm_unread:"{n} 張還沒讀抬頭", bm_confirm_vkn:"把本中心稅號從 {old} 改成 {new}（抬頭：{name}）？所有收據會立即重新比對。", bm_done_vkn:"本中心稅號已改為 {v}", bm_prompt_name:"加入本中心名稱關鍵字（買方名稱包含這段文字就算本中心，可以刪短一點）：", rc_buyer:"抬頭", rc_buyer_ours:"本中心", rc_buyer_other:"非本中心", rc_buyer_none:"無抬頭", rc_buyer_none_tip:"單據上沒有印買方（收銀小票常見），請依報帳規定判斷是否可用", rc_f_buyer:"抬頭需確認", rc_buyer_cfg:"本中心抬頭", rc_buyer_novkn:"尚未設定稅號", rc_buyer_set:"抬頭比對設定", rc_buyer_prompt_vkn:"本中心的稅號（VKN，10 位數字）。發票上的買方稅號跟這個一樣，就判定是開給本中心：", rc_buyer_prompt_names:"本中心在發票上可能出現的名稱（用逗號分隔）。買方名稱包含其中任何一個，也判定是本中心：", rc_acct:"會計科目", rc_acct_none:"— 選擇科目 —", rc_acct_unset:"未選科目", rc_legacy:"舊分類，請改選科目", rc_ai_off:"AI 自動辨識尚未啟用。", rc_ai_on:"AI 自動辨識已啟用", rc_ai_idle:"新收據會在你打開這頁時自動辨識", rc_ai_waiting:"待辨識", rc_ai_setkey:"設定 Gemini 金鑰", rc_ai_changekey:"更換金鑰", rc_ai_prompt_key:"貼上 Gemini API 金鑰（只存在資料庫、只有主控端讀得到；留空按確定＝停用 AI）", rc_ai_badkey:"Gemini 金鑰無效，請按「更換金鑰」重新設定", rc_ai_rules:"讀不到 AI 設定：請確認 Firestore 規則已加上 config 那一段", rc_ai_busy:"AI 正在處理其他收據，請稍候再試", rc_th_person:"經手人", rc_th_note:"用途", rc_th_status:"狀態", rc_th_action:"操作",
   rc_view:"檢視", rc_dl:"下載", rc_edit:"編輯", rc_save:"儲存", rc_cancel:"取消",
   rc_verify:"確認", rc_unverify:"取消確認", rc_delete:"刪除",
   rc_del_confirm:"確定刪除這張收據？檔案也會一併刪除，無法復原。",
@@ -1257,7 +1260,7 @@ Object.assign(I18N['en'],{
   etab_receipt:"Receipts", tab_receipts:"Receipts",
   rc_upload_title:"Upload receipts", rc_my_title:"My receipts", rc_list_title:"Receipt list",
   rc_take_photo:"📷 Take photo", rc_choose_files:"📁 Photos / PDF",
-  rc_date:"Receipt date", rc_vendor:"Vendor", rc_amount:"Amount", rc_cat:"Category", rc_note:"Purpose (optional)",
+  rc_date:"Invoice date", rc_vendor:"Vendor", rc_amount:"Amount", rc_cat:"Category", rc_note:"Purpose (optional)",
   rc_multi_hint:"With several files, date, category and purpose apply to all; fill in vendor and amount per row later (marked “Missing”).",
   rc_submit:"Upload", rc_need_file:"Take a photo or choose a file first.", rc_uploading:"Uploading…", rc_done:"Uploaded",
   rc_fail:"Upload failed. Check your connection and try again.", rc_too_big:"PDF is larger than 10MB: ", rc_not_uploaded:"{n} file(s) were not uploaded (kept above — fix and press Upload again):", rc_why_big:"PDF is over 10MB — save it again with lower quality in your scanner app, or take a photo instead", rc_why_image:"Can\'t read this image (maybe HEIC) — use Take photo or convert to JPG", rc_why_net:"Connection dropped or server did not respond — press Upload again",
@@ -1265,7 +1268,7 @@ Object.assign(I18N['en'],{
   rc_cat_transport:"Transport", rc_cat_meals:"Meals", rc_cat_office:"Office supplies", rc_cat_postage:"Postage & telecom",
   rc_cat_entertain:"Entertainment", rc_cat_misc:"Misc",
   rc_st_submitted:"Submitted", rc_st_verified:"Verified", rc_missing:"Missing",
-  rc_simple_hint:"Take a photo or pick photos / PDFs (several at once is fine), then tap Upload.", rc_up_date:"Uploaded", rc_ai_tip:"Filled by AI — please check", rc_ocr_wait:"AI reading", rc_ocr_bad:"AI couldn't read — fill in manually", rc_reocr:"Re-read", rc_pm_title:"📁 Manage project numbers", rc_pm_name:"Project name", rc_pm_used:"In use", rc_pm_empty:"No project numbers yet — add one below.", rc_pm_newcode:"New project number", rc_pm_add:"Add", rc_pm_needcode:"Enter a project number.", rc_pm_dup:"That project number already exists.", rc_pm_orphans:"These numbers are used on receipts but missing from the list — add them back above: ", rc_pm_rename_confirm:"{n} receipts use “{a}” and will be changed to “{b}”. Continue?", rc_pm_del_used:"{n} receipts use “{a}”; they will become “No project”. Delete anyway?", rc_pm_del:"Delete project number “{a}”?", rc_else_a:"{n} more receipts waiting for review are claimed outside {m}:", rc_claim:"Claim month", rc_claim_short:"claim", rc_else_all:"Show all months", pv_title:"📊 Spending summary", pv_from:"Claim month from", pv_to:"to", pv_rows:"Rows", pv_cols:"Columns", pv_cur:"Currency", pv_verified_only:"Verified only", pv_this_month:"This month", pv_this_year:"This year", pv_all_time:"All time", pv_swap:"⇄ Swap rows/columns", pv_csv:"⬇ Export summary CSV", pv_total:"Total", pv_empty:"No amounts in this period.", pv_note_cur:"{n} more in other currencies (switch Currency)", pv_note_noamt:"{n} without an amount, not counted", pv_click_hint:"Click any cell to see the receipts behind it.", rc_proj:"Project", rc_proj_none:"— choose project —", rc_proj_unset:"No project", rc_proj_add:"+ New project number…", rc_proj_prompt_code:"New project number:", rc_proj_prompt_name:"Project name (optional):", rc_buyer_car:"Our office (car)", rc_plate:"Office car plate", rc_buyer_prompt_plates:"Office car plates (comma separated). Receipts with no buyer but one of these plates count as ours:", bm_title:"🔍 Buyer & tax ID check", bm_intro:"Buyers and buyer tax IDs that AI read from all documents. Invoices addressed to our office should all carry the same buyer tax ID — the most frequent one with our name is our tax ID.", bm_current_vkn:"Current office tax ID", bm_vkn_seen:"found on invoices", bm_vkn_unseen:"not found on any invoice yet — please double-check", bm_names:"Name keywords", bm_suspect:"These tax IDs carry our office name but differ from the current setting — one may be our real tax ID:", bm_buyer_name:"Buyer name", bm_buyer_vkn:"Buyer tax ID", bm_count:"Count", bm_result:"Result", bm_by_vkn:"Ours (tax ID)", bm_by_name:"Ours (name)", bm_current:"current", bm_variants:"spellings", bm_set_vkn:"Set as our tax ID", bm_add_name:"Add as our name", bm_empty:"No buyer data read yet.", bm_nobuyer:"{n} more have no buyer printed (till receipts), {c} of them office car", bm_unread:"{n} not read yet", bm_confirm_vkn:"Change our tax ID from {old} to {new} (buyer: {name})? All receipts are re-checked immediately.", bm_done_vkn:"Office tax ID set to {v}", bm_prompt_name:"Add a name keyword for our office (a buyer name containing it counts as ours):", rc_buyer:"Billed to", rc_buyer_ours:"Our office", rc_buyer_other:"Not our office", rc_buyer_none:"No buyer", rc_buyer_none_tip:"No buyer printed (common on till receipts) — check against the expense rules", rc_f_buyer:"Buyer to check", rc_buyer_cfg:"Our office", rc_buyer_novkn:"tax ID not set", rc_buyer_set:"Buyer matching", rc_buyer_prompt_vkn:"Our office tax ID (VKN, 10 digits). Invoices whose buyer VKN matches are treated as ours:", rc_buyer_prompt_names:"Names our office may appear under on invoices (comma separated). A buyer name containing any of them counts as ours:", rc_acct:"Account", rc_acct_none:"— choose account —", rc_acct_unset:"No account", rc_legacy:"old category — choose an account", rc_ai_off:"AI recognition is off.", rc_ai_on:"AI recognition on", rc_ai_idle:"new receipts are read when you open this page", rc_ai_waiting:"waiting", rc_ai_setkey:"Set Gemini key", rc_ai_changekey:"Change key", rc_ai_prompt_key:"Paste the Gemini API key (stored in the database, readable by admins only; leave empty to turn AI off)", rc_ai_badkey:"Gemini key is invalid — click Change key", rc_ai_rules:"Can't read AI settings: add the config block to the Firestore rules", rc_ai_busy:"AI is busy with other receipts, try again shortly", rc_th_person:"By", rc_th_note:"Purpose", rc_th_status:"Status", rc_th_action:"Actions",
+  rc_simple_hint:"Take a photo or pick photos / PDFs (several at once is fine), then tap Upload.", rc_up_date:"Uploaded", rc_date_upload:"upload day", rc_date_upload_tip:"This is the upload date — AI has not read a date from the invoice yet; use Edit to set it", rc_sort_tip:"Click to switch newest/oldest first", rc_ai_tip:"Filled by AI — please check", rc_ocr_wait:"AI reading", rc_ocr_bad:"AI couldn't read — fill in manually", rc_reocr:"Re-read", rc_pm_title:"📁 Manage project numbers", rc_pm_name:"Project name", rc_pm_used:"In use", rc_pm_empty:"No project numbers yet — add one below.", rc_pm_newcode:"New project number", rc_pm_add:"Add", rc_pm_needcode:"Enter a project number.", rc_pm_dup:"That project number already exists.", rc_pm_orphans:"These numbers are used on receipts but missing from the list — add them back above: ", rc_pm_rename_confirm:"{n} receipts use “{a}” and will be changed to “{b}”. Continue?", rc_pm_del_used:"{n} receipts use “{a}”; they will become “No project”. Delete anyway?", rc_pm_del:"Delete project number “{a}”?", rc_else_a:"{n} more receipts waiting for review are claimed outside {m}:", rc_claim:"Claim month", rc_claim_short:"claim", rc_else_all:"Show all months", pv_title:"📊 Spending summary", pv_from:"Claim month from", pv_to:"to", pv_rows:"Rows", pv_cols:"Columns", pv_cur:"Currency", pv_verified_only:"Verified only", pv_this_month:"This month", pv_this_year:"This year", pv_all_time:"All time", pv_swap:"⇄ Swap rows/columns", pv_csv:"⬇ Export summary CSV", pv_total:"Total", pv_empty:"No amounts in this period.", pv_note_cur:"{n} more in other currencies (switch Currency)", pv_note_noamt:"{n} without an amount, not counted", pv_click_hint:"Click any cell to see the receipts behind it.", rc_proj:"Project", rc_proj_none:"— choose project —", rc_proj_unset:"No project", rc_proj_add:"+ New project number…", rc_proj_prompt_code:"New project number:", rc_proj_prompt_name:"Project name (optional):", rc_buyer_car:"Our office (car)", rc_plate:"Office car plate", rc_buyer_prompt_plates:"Office car plates (comma separated). Receipts with no buyer but one of these plates count as ours:", bm_title:"🔍 Buyer & tax ID check", bm_intro:"Buyers and buyer tax IDs that AI read from all documents. Invoices addressed to our office should all carry the same buyer tax ID — the most frequent one with our name is our tax ID.", bm_current_vkn:"Current office tax ID", bm_vkn_seen:"found on invoices", bm_vkn_unseen:"not found on any invoice yet — please double-check", bm_names:"Name keywords", bm_suspect:"These tax IDs carry our office name but differ from the current setting — one may be our real tax ID:", bm_buyer_name:"Buyer name", bm_buyer_vkn:"Buyer tax ID", bm_count:"Count", bm_result:"Result", bm_by_vkn:"Ours (tax ID)", bm_by_name:"Ours (name)", bm_current:"current", bm_variants:"spellings", bm_set_vkn:"Set as our tax ID", bm_add_name:"Add as our name", bm_empty:"No buyer data read yet.", bm_nobuyer:"{n} more have no buyer printed (till receipts), {c} of them office car", bm_unread:"{n} not read yet", bm_confirm_vkn:"Change our tax ID from {old} to {new} (buyer: {name})? All receipts are re-checked immediately.", bm_done_vkn:"Office tax ID set to {v}", bm_prompt_name:"Add a name keyword for our office (a buyer name containing it counts as ours):", rc_buyer:"Billed to", rc_buyer_ours:"Our office", rc_buyer_other:"Not our office", rc_buyer_none:"No buyer", rc_buyer_none_tip:"No buyer printed (common on till receipts) — check against the expense rules", rc_f_buyer:"Buyer to check", rc_buyer_cfg:"Our office", rc_buyer_novkn:"tax ID not set", rc_buyer_set:"Buyer matching", rc_buyer_prompt_vkn:"Our office tax ID (VKN, 10 digits). Invoices whose buyer VKN matches are treated as ours:", rc_buyer_prompt_names:"Names our office may appear under on invoices (comma separated). A buyer name containing any of them counts as ours:", rc_acct:"Account", rc_acct_none:"— choose account —", rc_acct_unset:"No account", rc_legacy:"old category — choose an account", rc_ai_off:"AI recognition is off.", rc_ai_on:"AI recognition on", rc_ai_idle:"new receipts are read when you open this page", rc_ai_waiting:"waiting", rc_ai_setkey:"Set Gemini key", rc_ai_changekey:"Change key", rc_ai_prompt_key:"Paste the Gemini API key (stored in the database, readable by admins only; leave empty to turn AI off)", rc_ai_badkey:"Gemini key is invalid — click Change key", rc_ai_rules:"Can't read AI settings: add the config block to the Firestore rules", rc_ai_busy:"AI is busy with other receipts, try again shortly", rc_th_person:"By", rc_th_note:"Purpose", rc_th_status:"Status", rc_th_action:"Actions",
   rc_view:"View", rc_dl:"Download", rc_edit:"Edit", rc_save:"Save", rc_cancel:"Cancel",
   rc_verify:"Verify", rc_unverify:"Unverify", rc_delete:"Delete",
   rc_del_confirm:"Delete this receipt and its file? This can't be undone.",
@@ -4310,6 +4313,7 @@ function rcAiNeeds(r){
   if((r.ocrTries||0)>=RC_AI_MAX_TRIES) return false;
   if(!r.buyerRead && r.ocrStatus!=='failed') return true;
   if(!r.plateRead && r.ocrStatus!=='failed' && rcBuyerCheck(r)==='none') return true;   // 補讀車牌（公務車小票）          // 每張都要讀一次抬頭（含已辨識、已確認的）
+  if(!r.dateRead && (r.dateSource||'upload')==='upload' && r.ocrStatus!=='failed') return true;   // 日期還是上傳日：補讀發票日期（含已確認的）
   if(r.ocrStatus && r.ocrStatus!=='pending') return false;
   const dateIsDefault = r.status!=='verified' && (r.dateSource||'upload')==='upload';
   return rcIncomplete(r) || dateIsDefault;
@@ -4419,12 +4423,14 @@ function rcAiClean(res){
   out.buyerTaxId = (res.buyer_tax_id!=null) ? String(res.buyer_tax_id).replace(/\D/g,'').slice(0,11) : '';
   return out;
 }
-function rcAiPlan(r,got){
+function rcAiPlan(r,got,force){
   const patch={}, filled=[];
-  if(got.date && r.status!=='verified' && (r.dateSource||'upload')==='upload'){
+  // 日期：只要還是「上傳日」就換成發票上的日期（已確認的也換；報帳月份另存在 claimMonth，不會跟著變）
+  if(got.date && (force || (r.dateSource||'upload')==='upload')){   // force＝主控端按「重新辨識」：一律採用發票日期
     if(got.date!==r.date) patch.date=got.date;
     patch.dateSource='ai'; filled.push('date');
   }
+  patch.dateRead=true;
   if(got.vendor && !r.vendor){ patch.vendor=got.vendor; filled.push('vendor'); }
   if(got.amount!=null && (r.amount==null || r.amount==='')){
     patch.amount=got.amount; filled.push('amount');
@@ -4456,8 +4462,8 @@ async function rcAiRun(list, manual){
         const got=rcAiClean(res);
         const conf=typeof res.confidence==='number'?res.confidence:null;
         let patch={}, filled=[], status;
-        if(res.is_receipt===false){ status='unreadable'; patch={ buyerRead:true, buyerName:'', buyerTaxId:'' }; }
-        else { ({patch,filled}=rcAiPlan(r,got)); status=(got.vendor||got.amount!=null||r.vendor||r.amount!=null)?'done':'unreadable'; }
+        if(res.is_receipt===false){ status='unreadable'; patch={ buyerRead:true, dateRead:true, buyerName:'', buyerTaxId:'' }; }
+        else { ({patch,filled}=rcAiPlan(r,got,manual)); status=(got.vendor||got.amount!=null||r.vendor||r.amount!=null)?'done':'unreadable'; }
         const raw={}; ['vendor','buyer_name','buyer_tax_id','plate','date','amount','currency','tax_id','invoice_no','note'].forEach(k=>{ raw[k]=res[k]??null; });
         await ref.update({ ...patch, ocrStatus:status, ocrTries:0, ocrError:firebase.firestore.FieldValue.delete(),
           ocr:{ model, confidence:conf, raw, at:firebase.firestore.FieldValue.serverTimestamp() },
@@ -4492,10 +4498,27 @@ function rcFiltered(){
     (ac==='all' || (ac==='none' ? !RC_ACCT_NAME[r.category] : r.category===ac)) &&
     (pj==='all' || (pj==='none' ? !r.project : r.project===pj)));
 }
+/* 日期欄：還是上傳日（不是發票日期）就加灰色小標 */
+function rcDateCell(r){
+  const up=(r.dateSource||'upload')==='upload';
+  return rcEsc(r.date)+(up?` <span class="rc-up" title="${rcEsc(t('rc_date_upload_tip'))}">${t('rc_date_upload')}</span>`:'');
+}
+/* 依發票日期排序；同一天再依上傳時間。RC_SORT_DIR：desc＝新→舊，asc＝舊→新 */
+let RC_SORT_DIR='desc';
+function rcSortList(list){
+  const k=r=>(r.date||'');
+  const c=r=>((r.createdAt&&r.createdAt.seconds)||0);
+  const sgn=RC_SORT_DIR==='asc'?1:-1;
+  return list.slice().sort((a,b)=> sgn*(k(a).localeCompare(k(b)) || (c(a)-c(b))));
+}
+function rcToggleSort(){ RC_SORT_DIR = RC_SORT_DIR==='desc'?'asc':'desc'; renderReceipts(); }
+function rcDateTh(){
+  return `<th class="rc-sort" onclick="rcToggleSort()" title="${rcEsc(t('rc_sort_tip'))}">${t('rc_date')} ${RC_SORT_DIR==='desc'?'▼':'▲'}</th>`;
+}
 function rcRowHtmlSimple(r){
   const pill = r.status==='verified' ? `<span class="pill approved">${t('rc_st_verified')}</span>` : `<span class="pill pending">${t('rc_st_submitted')}</span>`;
   const icon = r.mime==='application/pdf' ? '📄 ' : '🧾 ';
-  return `<tr><td style="white-space:nowrap">${rcEsc(r.date)}</td><td>${pill}</td>
+  return `<tr><td style="white-space:nowrap">${rcDateCell(r)}</td><td>${pill}</td>
     <td><div class="rc-actions">
       <button class="btn-mini" onclick="rcView('${r.id}')">${icon}${t('rc_view')}</button>
       ${r.status!=='verified'?`<button class="btn-mini danger" onclick="rcDelete('${r.id}')">${t('rc_delete')}</button>`:''}
@@ -4540,7 +4563,7 @@ function rcRowHtml(r, admin){
   if(rcIncomplete(r) && (r.ocrStatus==='unreadable'||r.ocrStatus==='failed')) pill+=`<span class="pill rc-ocr-bad">${t('rc_ocr_bad')}</span>`;
   const icon = r.mime==='application/pdf' ? '📄 ' : '🧾 ';
   return `<tr class="${inc?'rc-incomplete':''}">
-    <td style="white-space:nowrap">${rcEsc(r.date)}${ai('date')}${admin && rcClaimMonth(r) && !(r.date||'').startsWith(rcClaimMonth(r))
+    <td style="white-space:nowrap">${rcDateCell(r)}${ai('date')}${admin && rcClaimMonth(r) && !(r.date||'').startsWith(rcClaimMonth(r))
       ? `<div class="rc-claim">${t('rc_claim_short')} ${rcEsc(rcClaimMonth(r))}</div>`:''}</td>
     ${admin?`<td style="white-space:nowrap">${rcEsc(rcName(r.uid))}</td>`:''}
     <td>${r.vendor?rcEsc(r.vendor)+ai('vendor'):missing}</td>
@@ -4587,7 +4610,7 @@ function renderReceipts(){
     const pending=RECEIPTS.filter(r=>r.status!=='verified').length;
     const b=$id('rcBadge'); if(b){ b.textContent=pending; b.style.display=pending?'inline-block':'none'; }
   }
-  const list=rcFiltered();
+  const list=rcSortList(rcFiltered());
   const table=$id(admin?'rcTableAdmin':'rcTableEmp');
   if(!table) return;
   if(admin){
@@ -4611,12 +4634,12 @@ function renderReceipts(){
   }
   if(!list.length){ table.innerHTML=`<tbody><tr><td style="color:#8a94a0">${t('rc_empty')}</td></tr></tbody>`; return; }
   if(!admin){
-    table.innerHTML=`<thead><tr><th>${t('rc_up_date')}</th><th>${t('rc_th_status')}</th><th>${t('rc_th_action')}</th></tr></thead>
+    table.innerHTML=`<thead><tr>${rcDateTh()}<th>${t('rc_th_status')}</th><th>${t('rc_th_action')}</th></tr></thead>
       <tbody>${list.map(rcRowHtmlSimple).join('')}</tbody>`;
     return;
   }
   table.innerHTML=`<thead><tr>
-      <th>${t('rc_date')}</th>${admin?`<th>${t('rc_th_person')}</th>`:''}<th>${t('rc_vendor')}</th><th>${t('rc_amount')}</th>
+      ${rcDateTh()}${admin?`<th>${t('rc_th_person')}</th>`:''}<th>${t('rc_vendor')}</th><th>${t('rc_amount')}</th>
       <th>${t('rc_proj')}</th><th>${t('rc_acct')}</th><th>${t('rc_buyer')}</th><th>${t('rc_th_note')}</th><th>${t('rc_th_status')}</th><th>${t('rc_th_action')}</th>
     </tr></thead><tbody>${list.map(r=>rcRowHtml(r,admin)).join('')}</tbody>`;
 }
@@ -4716,7 +4739,8 @@ window.rcSave=async id=>{
     ...($id('rcEdClaim')&&$id('rcEdClaim').value ? { claimMonth:$id('rcEdClaim').value } : {}),
     amount: amt===''?null:Number(amt), currency:$id('rcEdCur').value,
     category:$id('rcEdCat').value, note:$id('rcEdNote').value.trim(),
-    dateSource:'manual', aiFilled:[] };
+    aiFilled:[] };
+  { const r0=rcFind(id)||{}; if(patch.date!==(r0.date||'')) patch.dateSource='manual'; }   // 只有真的改了日期才算人工日期；沒改就保留，AI 仍可補讀發票日期
   if($id('rcEdProj')) patch.project=$id('rcEdProj').value;
   const bEl=$id('rcEdBuyer');
   if(bEl){
