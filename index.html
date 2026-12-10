@@ -1108,7 +1108,7 @@ const I18N = {
     hire_date:"到職日", tenure:"年資", tenure_y:"年", tenure_m:"個月",
     not_yet_1y:"未滿一年", anniv_soon:"再 %d 天滿一年", next_anniv:"距下次到職周年 %d 天，將增加 %h 天特休", suggest_annual:"建議特休",
     quota_low:"特休額度低於建議值，建議調成 %h 小時", no_hire_date:"未填到職日",
-    no_attendance:"不列入打卡名單（不需打卡）",
+    no_attendance:"不列入打卡名單（不需打卡）", last_day:"最後工作日（之後不用打卡；留空＝在職）", st_gone:"已離職",
     signing_in:"登入中…", net_error:"連不上伺服器，請檢查網路後再試。",
     no_profile:"這個帳號還沒有員工資料，請找主控端設定。",
     db_loading:"⏳ 連線中", db_ok:"☁ 已連線", db_error:"⚠ 連線異常",
@@ -1209,7 +1209,7 @@ const I18N = {
     hire_date:"Start date", tenure:"Tenure", tenure_y:"y", tenure_m:"m",
     not_yet_1y:"under 1 year", anniv_soon:"1 year in %d days", next_anniv:"Next work anniversary in %d days; add %h days annual leave", suggest_annual:"Suggested annual",
     quota_low:"Annual leave is below the suggested %h hours", no_hire_date:"No start date",
-    no_attendance:"Not on the clock-in roster",
+    no_attendance:"Not on the clock-in roster", last_day:"Last working day (no clock-in after; empty = still employed)", st_gone:"Left",
     signing_in:"Signing in…", net_error:"Can't reach the server. Check your connection and try again.",
     no_profile:"This account has no employee profile yet. Ask the admin to set it up.",
     db_loading:"⏳ Connecting", db_ok:"☁ Synced", db_error:"⚠ Connection problem",
@@ -1397,6 +1397,7 @@ function leaveRequestForAttendance(id,date){
 
 function dayStatus(id,date){
   const key=`${id}|${date}`;
+  if(isGone(id,date)) return 'gone';   // 最後工作日之後：不用打卡、不算缺卡
   /* 舊版曾把半天假也寫成 status:'leave'。若這筆標記來自半天假單，
      以假單時段為準，恢復為可打卡的工作日。 */
   if(LEAVE_MARKS[key] && !leaveRequestForAttendance(id,date)) return 'leave';
@@ -1408,7 +1409,7 @@ function dayStatus(id,date){
   return 'work';
 }
 /* 沒有出勤紀錄的日子（病假、曠職、休假）不顯示上下班時間 */
-function noPunchDay(st){ return st==='leave'||st==='sick_doc'||st==='absent'||st==='official'; }
+function noPunchDay(st){ return st==='leave'||st==='sick_doc'||st==='absent'||st==='official'||st==='gone'; }
 /* 需要打卡的員工名單（noAttendance:true 的人不列入） */
 /* ---- 到職日 / 年資 ----
    土耳其勞動法的特休級距：滿 1 年未滿 5 年 14 天、5–15 年 20 天、超過 15 年 26 天。 */
@@ -1545,7 +1546,19 @@ function tenureBadge(e){
   const carryTxt = carry ? ` + ${t('q_carry')} ${carry}${t('hours_unit')}` : '';
   return `${txt} · ${t('suggest_annual')} ${sug} ${t('days_unit')}${carryTxt}`;
 }
-function rosterIds(){ return Object.keys(EMPLOYEES).filter(k=>!EMPLOYEES[k].noAttendance); }
+/* 需要打卡的員工。ref＝參考日期（YYYY-MM-DD）：最後工作日早於 ref 的人不列入。
+   預設 ref＝本月 1 日，所以離職當月仍看得到、下個月起自動消失。 */
+function rosterIds(ref){
+  ref = ref || (currentYm()+'-01');
+  return Object.keys(EMPLOYEES).filter(k=>{
+    const e=EMPLOYEES[k];
+    if(e.noAttendance) return false;
+    if(e.lastDay && e.lastDay < ref) return false;
+    return true;
+  });
+}
+/* 這一天已經過了員工的最後工作日 */
+function isGone(id,date){ const e=EMPLOYEES[id]; return !!(e && e.lastDay && date > e.lastDay); }
 /* 特休額度：依法定年資自動計算 + 可手動加「累積結轉」小時；其他假別仍讀 quota */
 function quotaOf(empId,type){
   const e=EMPLOYEES[empId];
@@ -2047,7 +2060,7 @@ function renderAdminTodo(){
   let missing=[];
   const workday=!isWeekendDate(today) && !holidayOf(today);
   if(workday && nowMin>=shiftMin(SHIFT_START)+15){
-    missing=rosterIds().filter(id=>{
+    missing=rosterIds(today).filter(id=>{
       if(EMPLOYEES[id] && EMPLOYEES[id].role==='admin') return false;
       const st=dayStatus(id,today); if(st!=='work') return false;
       const rec=ATT[`${id}|${today}`]; if(rec && rec.inMs) return false;
@@ -3078,9 +3091,9 @@ function initCalendarState(){
   if(CAL_Y==null){ CAL_Y=n.getFullYear(); CAL_M=n.getMonth(); }
   // 員工下拉
   const sel=document.getElementById('calEmp');
-  const roster=rosterIds();
+  const roster=rosterIds(`${CAL_Y}-${pad(CAL_M+1)}-01`);
   sel.innerHTML=roster.map(id=>`<option value="${id}">${EMPLOYEES[id].name}（#${EMPLOYEES[id].empNo||''}）</option>`).join('');
-  if(CAL_EMP==null || !EMPLOYEES[CAL_EMP] || EMPLOYEES[CAL_EMP].noAttendance) CAL_EMP=roster[0];
+  if(CAL_EMP==null || !roster.includes(CAL_EMP)) CAL_EMP=roster[0];
   sel.value=CAL_EMP;
 }
 function renderMonthCalendar(){
@@ -3115,7 +3128,10 @@ function renderMonthCalendar(){
     if(isToday) cls+=' today';
     if(weekend) cls+=' weekend';
 
-    if(st==='leave'){
+    if(st==='gone'){
+      eff='gone';
+      hrsHtml=`<span class="cal-hrs" style="color:#aab4bf">${t('st_gone')}</span>`;
+    } else if(st==='leave'){
       cnt.leave++; eff='leave';
       cls+=' leave'; badge='<span class="cal-badge leave"></span>';
       hrsHtml=`<span class="cal-hrs">${t('st_leave')} ✓</span>`;
@@ -3204,7 +3220,7 @@ function renderOverviewDashboard(){
   document.getElementById('ovTitle').textContent =
     (LANG==='zh-Hant') ? `${y}年${m+1}月` : new Date(y,m,1).toLocaleDateString('en-US',{year:'numeric',month:'long'});
 
-  const roster=rosterIds();
+  const roster=rosterIds(`${y}-${pad(m+1)}-01`);
   let thead=`<tr><th class="emp-col" data-i18n="ov_employee">員工</th>`;
   for(let day=1; day<=dim; day++){
     const dow=new Date(y,m,day).getDay();
@@ -3224,7 +3240,8 @@ function renderOverviewDashboard(){
       const st=dayStatus(id,date);
       const rec=ATT[`${id}|${date}`];
       let code='', cls='', statusKey='';
-      if(st==='leave'){ code=OV_CODE.leave; cls='ov-leave'; statusKey='leave'; }
+      if(st==='gone'){ code=''; cls=''; statusKey=''; }
+      else if(st==='leave'){ code=OV_CODE.leave; cls='ov-leave'; statusKey='leave'; }
       else if(st==='sick_doc'){ code=OV_CODE.sick_doc; cls='ov-sick'; statusKey='sick_doc'; }
       else if(st==='official'){ code=OV_CODE.official; cls='ov-official'; statusKey='official'; }
       else if(st==='absent'){ code=OV_CODE.absent; cls='ov-absent'; statusKey='absent'; }
@@ -3248,6 +3265,7 @@ document.getElementById('ovNext').onclick=()=>{ OV_M++; if(OV_M>11){OV_M=0;OV_Y+
 function statusPillFor(id,date){
   const st=dayStatus(id,date);
   const rec=ATT[`${id}|${date}`];
+  if(st==='gone')     return `<span class="pill">${t('st_gone')}</span>`;
   if(st==='leave')    return `<span class="pill leave">${t('st_leave')}</span>`;
   if(st==='sick_doc') return `<span class="pill sick">${t('st_sick_doc')}</span>`;
   if(st==='official') return `<span class="pill official">${t('st_official')}</span>`;
@@ -3270,12 +3288,14 @@ function renderDaily(){
   if(!dateInput.value) dateInput.value=ymd(new Date());
   const date=dateInput.value;
   let rows='';
-  rosterIds().forEach(id=>{
+  rosterIds(date).forEach(id=>{
     const e=EMPLOYEES[id];
     const st=dayStatus(id,date);
     const rec=ATT[`${id}|${date}`];
     let inTxt='—',outTxt='—',inState=`<span class="pill">${t('st_off')}</span>`,outState=`<span class="pill">${t('st_off')}</span>`,hrs='—';
-    if(st==='leave'){
+    if(st==='gone'){
+      inState=outState=`<span class="pill">${t('st_gone')}</span>`;
+    }else if(st==='leave'){
       inState=outState=`<span class="pill leave">${t('st_leave')}</span>`;
     }else if(st==='sick_doc'){
       inState=outState=`<span class="pill sick">${t('st_sick_doc')}</span>`;
@@ -3340,6 +3360,7 @@ function csvCell(v){
 }
 function statusTextFor(id,date){
   const st=dayStatus(id,date);
+  if(st==='gone')     return t('st_gone');
   if(st==='leave')    return t('st_leave');
   if(st==='sick_doc') return t('st_sick_doc');
   if(st==='official') return t('st_official');
@@ -3355,7 +3376,7 @@ function statusTextFor(id,date){
 /* 這一天公司要不要支薪 */
 function isPaidDay(id,date){
   const st=dayStatus(id,date);
-  if(st==='absent') return false;
+  if(st==='absent'||st==='gone') return false;
   if(st==='leave'||st==='sick_doc'||st==='business'||st==='official') return true;
   const rec=ATT[`${id}|${date}`];
   if(rec && rec.inMs && rec.outMs) return true;
@@ -3536,7 +3557,7 @@ window.exportOnePdf=(id,ymInputId)=>{
 };
 window.exportAllPdf=(ymInputId)=>{
   const ym=document.getElementById(ymInputId).value||currentYm();
-  exportPdf(rosterIds(),ym);
+  exportPdf(rosterIds(ym+'-01'),ym);
 };
 window.exportOne=(id,ymInputId)=>{
   const ym=document.getElementById(ymInputId).value||currentYm();
@@ -3545,7 +3566,7 @@ window.exportOne=(id,ymInputId)=>{
 };
 window.exportAll=(ymInputId)=>{
   const ym=document.getElementById(ymInputId).value||currentYm();
-  downloadCsv(rosterIds(),ym,`${t('csv_file')}_ALL_${ym}.csv`);
+  downloadCsv(rosterIds(ym+'-01'),ym,`${t('csv_file')}_ALL_${ym}.csv`);
 };
 
 function renderDrill(id){
@@ -3675,6 +3696,7 @@ function empEditForm(id, isNew){
             <input type="checkbox" id="noatt_${key}" ${e.noAttendance?'checked':''} style="width:auto;margin:0">
             <span>${t('no_attendance')}</span>
           </label></div>
+          ${isNew?'':`<div class="field"><label>${t('last_day')}</label><input type="date" id="last_${key}" value="${e.lastDay||''}"></div>`}
           <div class="field"><label>${t('hire_date')}</label><input type="date" id="hire_${key}" value="${e.hireDate||''}" onchange="updateAnnualPreview('${key}')"></div>
           <div class="field"><label>${t('q_annual_remaining')}</label>
             <input id="qar_${key}" type="number" min="0" step="0.5" value="${dayStr(leaveLedger(e.id||key).annualLeft)}" placeholder="0">
@@ -3760,6 +3782,7 @@ window.saveEmp=async (id)=>{
     role:document.getElementById('role_'+id).value,
     photoUrl:document.getElementById('photodata_'+id).value,
     noAttendance:document.getElementById('noatt_'+id).checked,
+    lastDay:(document.getElementById('last_'+id)||{}).value||'',
     hireDate:document.getElementById('hire_'+id).value||'',
     quota:{
       annualRemainingHours: newAnnualHours,
