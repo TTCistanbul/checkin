@@ -672,7 +672,7 @@
           <span><i class="dot green"></i><span data-i18n="lg_green">出勤完整（有上、下班紀錄）</span></span>
           <span><i class="dot red"></i><span data-i18n="lg_red">缺打卡（紅字）</span></span>
           <span><i class="dot leave"></i><span data-i18n="lg_leave">休假（主控端標記）</span></span>
-          <span><i class="dot" style="background:#1665c0"></i><span data-i18n="lg_biz">公出（可填時間）</span></span>
+          <span><i class="dot" style="background:#1665c0"></i><span data-i18n="lg_biz">公出／出差（整天）</span></span>
           <span><i class="dot" style="background:#c07a1a"></i><span data-i18n="st_sick_doc">病假·有證明</span></span>
           <span><i class="dot" style="background:#0f7f7a"></i><span data-i18n="st_official">公假</span></span>
           <span><i class="dot" style="background:#8f1d10"></i><span data-i18n="st_absent">曠職</span></span>
@@ -700,7 +700,7 @@
           <span><i class="dot green"></i><span data-i18n="lg_green">出勤完整（有上、下班紀錄）</span></span>
           <span><i class="dot red"></i><span data-i18n="lg_red">缺打卡（紅字）</span></span>
           <span><i class="dot leave"></i><span data-i18n="lg_leave">休假（主控端標記）</span></span>
-          <span><i class="dot" style="background:#1665c0"></i><span data-i18n="lg_biz">公出（可填時間）</span></span>
+          <span><i class="dot" style="background:#1665c0"></i><span data-i18n="lg_biz">公出／出差（整天）</span></span>
           <span><i class="dot" style="background:#c07a1a"></i><span data-i18n="st_sick_doc">病假·有證明</span></span>
           <span><i class="dot" style="background:#0f7f7a"></i><span data-i18n="st_official">公假</span></span>
           <span><i class="dot" style="background:#8f1d10"></i><span data-i18n="st_absent">曠職</span></span>
@@ -882,7 +882,7 @@
       <div class="field"><label data-i18n="m_status">狀態</label>
         <select id="modalStatus">
           <option value="work" data-i18n="m_work">上班</option>
-          <option value="business" data-i18n="m_business">公出</option>
+          <option value="business" data-i18n="m_business">公出／出差（整天，不用打卡）</option>
           <option value="leave" data-i18n="m_leave">休假</option>
           <option value="sick_doc" data-i18n="m_sick_doc">病假（有證明）</option>
           <option value="official" data-i18n="m_official">公假（不算工作日）</option>
@@ -1061,8 +1061,8 @@ const I18N = {
     th_in_state:"上班狀態", th_out_state:"下班狀態",
     st_normal:"正常", st_late:"遲到", st_leave:"休假", st_business:"公出", st_pending:"進行中", st_off:"—",
     mark_leave:"標記休假", unmark_leave:"取消休假",
-    edit_time:"編輯時間 / 狀態", cancel:"取消", m_status:"狀態", m_work:"上班", m_business:"公出", m_leave:"休假",
-    lg_biz:"公出（可填時間）",
+    edit_time:"編輯時間 / 狀態", cancel:"取消", m_status:"狀態", m_work:"上班", m_business:"公出／出差（整天，不用打卡）", m_leave:"休假",
+    lg_biz:"公出／出差（整天）",
     edit:"編輯", save:"儲存", name:"姓名", emp_no:"員工編號", photo_url:"照片網址", dept:"部門",
     upload_photo:"上傳照片", emp_id_account:"員工編號（即帳號，四碼）", login_pw:"登入密碼", role:"角色",
     add_employee:"新增員工", add_save:"確定新增", delete:"刪除", confirm_delete:"確定要刪除這位員工及其打卡資料嗎？", id_taken:"此編號已存在，請換一個。",
@@ -1096,7 +1096,7 @@ const I18N = {
     q_remaining:"剩餘", q_accrued:"累計已請", done:"完成",
     q_annual_this_year:"特休剩餘天數", q_annual_remaining:"特休剩餘天數", q_can_carry:"特休剩餘天數",
     q_annual_used_year:"今年已請特休", q_sick_used_year:"今年已請病假",
-    q_biz_days_year:"今年出差天數",
+    q_biz_days_year:"今年公出／出差天數",
     total_days:"當月出勤天數", sum_counted:"計入", sum_excluded:"未計入", select_emp:"選擇員工",
     st_holiday:"國定假日（有薪）", sum_holiday:"國定假日", half_day:"半天",
     export_month:"下載月份", export_one:"⬇ 下載這位員工 PDF", export_all:"⬇ 下載全部員工 PDF",
@@ -1162,8 +1162,8 @@ const I18N = {
     th_in_state:"In state", th_out_state:"Out state",
     st_normal:"Normal", st_late:"Late", st_leave:"Leave", st_business:"Business", st_pending:"In progress", st_off:"—",
     mark_leave:"Mark leave", unmark_leave:"Unmark",
-    edit_time:"Edit time / status", cancel:"Cancel", m_status:"Status", m_work:"Work", m_business:"Business trip", m_leave:"Leave",
-    lg_biz:"Business trip (editable time)",
+    edit_time:"Edit time / status", cancel:"Cancel", m_status:"Status", m_work:"Work", m_business:"Business trip (full day, no punch)", m_leave:"Leave",
+    lg_biz:"Business trip (full day)",
     edit:"Edit", save:"Save", name:"Name", emp_no:"Emp. No.", photo_url:"Photo URL", dept:"Dept.",
     upload_photo:"Upload photo", emp_id_account:"Employee ID (account, 4 digits)", login_pw:"Login password", role:"Role",
     add_employee:"Add employee", add_save:"Add", delete:"Delete", confirm_delete:"Delete this employee and their attendance data?", id_taken:"This ID already exists, choose another.",
@@ -3595,7 +3595,8 @@ window.openTimeModal=(id,date)=>{
 function toggleModalTimes(){
   // 休假/病假時隱藏時間欄位；上班/公出顯示
   const st=document.getElementById('modalStatus').value;
-  document.getElementById('modalTimes').style.display = noPunchDay(st)?'none':'block';
+  // 公出／出差＝整天，不用打卡，也不用填時間
+  document.getElementById('modalTimes').style.display = (noPunchDay(st)||st==='business')?'none':'block';
 }
 document.getElementById('modalStatus').addEventListener('change',toggleModalTimes);
 document.getElementById('modalCancel').onclick=()=>{ document.getElementById('timeModal').style.display='none'; MODAL_CTX=null; };
@@ -3631,6 +3632,8 @@ document.getElementById('modalSave').onclick=async ()=>{
   const payload={ uid:id, date, status:(st==='work'?null:st) };
   if(noPunchDay(st)){
     payload.inMs=null; payload.outMs=null;
+  }else if(st==='business'){
+    /* 公出／出差：整天，不需要打卡、不改時間（若當天有打卡紀錄就原樣保留） */
   }else{
     const parse=(v)=>{ if(!v) return null; const p=v.split(':').map(Number); const d=new Date(date+'T00:00:00'); d.setHours(p[0]||0,p[1]||0,p[2]||0,0); return d.getTime(); };
     payload.inMs=parse(document.getElementById('modalIn').value);
