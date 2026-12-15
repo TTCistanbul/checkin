@@ -2511,7 +2511,9 @@ document.addEventListener('click',(e)=>{
   if(!inside) closeAllPickers();
 }, true);
 document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeAllPickers(); });
-window.addEventListener('scroll',()=>closeAllPickers(), true);
+// 注意：不要在「捲動」時收起選擇器。以前這樣做，分鐘清單一往下滑（要選 25、30、45…）
+// 或手機上往下捲去看彈出的選單，選擇器就自己關掉，25 分以後永遠選不到。
+// 選單是貼在按鈕下方、跟著頁面一起移動的，捲動時不需要收；點外面或按「完成」才收。
 
 function fmtDateDisplay(dateStr){
   if(!dateStr) return LANG==='zh-Hant' ? '請選擇日期' : 'Select date';
@@ -2605,17 +2607,25 @@ function initTimePicker(hiddenId, wrapId){
         <div class="tp-done"><button type="button" id="${wrapId}_done">✓ ${t('done')}</button></div>
       </div>`;
     const btn=document.getElementById(`${wrapId}_btn`), pop=document.getElementById(`${wrapId}_pop`);
-    btn.onclick=(e)=>{ e.stopPropagation(); const willOpen=!pop.classList.contains('open'); closeAllPickers(); if(willOpen) pop.classList.add('open'); };
+    btn.onclick=(e)=>{ e.stopPropagation(); const willOpen=!pop.classList.contains('open'); closeAllPickers(); if(willOpen){ pop.classList.add('open'); scrollToSel(); } };
     document.getElementById(`${wrapId}_done`).onclick=(e)=>{ e.stopPropagation(); closeAllPickers(); };
     function pick(nh12,nperiod,nm){
       hidden.value=to24(nh12,nperiod,nm);
       hidden.dispatchEvent(new Event('change'));
       render();
       document.getElementById(`${wrapId}_pop`).classList.add('open');
+      scrollToSel();
     }
     wrap.querySelectorAll('[data-h]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(Number(el.dataset.h), s.period, s.m); }; });
     wrap.querySelectorAll('[data-m]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(s.h12, s.period, Number(el.dataset.m)); }; });
     wrap.querySelectorAll('[data-p]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(s.h12, el.dataset.p, s.m); }; });
+  }
+  // 打開或選完後，讓每一欄捲到目前選的那一格（不然清單每次都跳回最上面）。要在選單顯示後才量得到位置。
+  function scrollToSel(){
+    wrap.querySelectorAll('.tp-list').forEach(list=>{
+      const sel=list.querySelector('.tp-opt.sel');
+      if(sel) list.scrollTop=Math.max(0, sel.offsetTop-list.offsetTop-list.clientHeight/2+sel.offsetHeight/2);
+    });
   }
   render();
 }
