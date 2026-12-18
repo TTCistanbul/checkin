@@ -5,7 +5,8 @@
    - 當地雇員連結到打卡系統的員工後，「計薪天數」和「午餐津貼天數」依打卡自動帶入：
        午餐津貼：當天上班卡在 12:00 以前（伊斯坦堡時間）才給；公出／出差那天不給
        病假（有證明）：照付薪水，不扣
-       公假：照付薪水，也給午餐津貼
+       公出／出差：照付薪水，不給午餐
+       公假：不計薪（扣一天），也不給午餐
        曠職：扣一天
        事假超出特休餘額的時數：按 8 小時＝1 天扣
        到職日之前、最後工作日之後：不計薪
@@ -54,7 +55,7 @@ function attFor(empId, ym){
     const st=dayStatus(empId,date);
     if(st==='business'){ c.biz++; return; }
     if(st==='sick_doc'){ c.sick++; return; }
-    if(st==='official'){ c.official++; c.lunch++; return; }   // 公假：計薪＋午餐
+    if(st==='official'){ c.official++; return; }   // 公假：不計薪、無午餐
     if(st==='absent'){ c.absent++; return; }
     const ls=lunchStatus(empId,date);   // 跟月總表同一個判斷（index.html）
     if(ls==='yes') c.lunch++; else if(ls==='late') c.late++;
@@ -66,18 +67,18 @@ function attFor(empId, ym){
         c.excessH += d.r.hours - d.from;
     });
   }catch(err){ console.warn('[payroll ledger]',err); }
-  const unpaid = c.absent + c.excessH/HOURS_PER_DAY;
+  const unpaid = c.absent + c.official + c.excessH/HOURS_PER_DAY;
   const base = c.employed>=dates.length ? 30 : Math.min(30,c.employed);
   return { paid:Math.max(0,r2(base-unpaid)), work:c.lunch, c, base };
 }
 function attNote(a){
   if(!a) return '';
   const c=a.c, parts=[];
-  parts.push(`午餐 ${c.lunch} 天（12 點前到${c.official?`，含公假 ${c.official} 天`:''}）`);
+  parts.push(`午餐 ${c.lunch} 天（12 點前到）`);
   if(c.late) parts.push(`12 點後才到 ${c.late} 天`);
   if(c.biz) parts.push(`公出 ${c.biz} 天（不給午餐）`);
   if(c.sick) parts.push(`病假 ${c.sick} 天（照付）`);
-  if(c.official) parts.push(`公假 ${c.official} 天（照付、給午餐）`);
+  if(c.official) parts.push(`公假 ${c.official} 天（扣薪、無午餐）`);
   if(c.absent) parts.push(`曠職 ${c.absent} 天（扣薪）`);
   if(c.excessH) parts.push(`超額事假 ${r2(c.excessH)} 小時（扣薪）`);
   if(a.base<30) parts.push(`在職 ${a.base} 天`);
@@ -163,8 +164,8 @@ function buildPanel(){
     <details class="pr-details">
       <summary>年度參數與規則（2027 年調整時修改這裡）</summary>
       <div class="pr-set" id="prSettings"></div>
-      <p class="pr-note">午餐津貼：上班卡在 12:00 以前（伊斯坦堡時間）才算一天，公假整天也算，跟月總表的 🍱 天數相同；公出／出差、病假、休假當天不算。<br>
-      計薪天數：每月固定 30 天，扣掉曠職、事假超出特休餘額的時數（8 小時＝1 天）；病假、公假照付。到職或離職的月份按在職天數算。<br>
+      <p class="pr-note">午餐津貼：上班卡在 12:00 以前（伊斯坦堡時間）才算一天，跟月總表的 🍱 天數相同；公出／出差、公假、病假、休假當天不算。<br>
+      計薪天數：每月固定 30 天，扣掉曠職、公假、事假超出特休餘額的時數（8 小時＝1 天）；病假、公出照付。到職或離職的月份按在職天數算。<br>
       加班費：月薪 ÷ 30 ÷ 8 × 時數 × 1.5（平日）或 × 2（國定假日），每一筆四捨五入到整數美元。<br>
       午餐津貼免稅額從 SGK 基數和印花稅基數扣除；SGK 基數有上限，印花稅不受上限影響。</p>
     </details>
