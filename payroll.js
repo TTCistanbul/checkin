@@ -1,0 +1,411 @@
+/* ============================================================
+   薪資計算（結合打卡）
+   - 只有 PAYROLL_EMAIL 登入時才看得到這個分頁；資料存在 Firestore 的 payrolls/{YYYY-MM}，
+     Firestore 規則也只允許這個 email 讀寫（見 firestore.rules）。
+   - 當地雇員連結到打卡系統的員工後，「計薪天數」和「午餐津貼天數」依打卡自動帶入：
+       午餐津貼：當天上班卡在 12:00 以前（伊斯坦堡時間）才給；公出／出差那天不給
+       病假（有證明）：照付薪水，不扣
+       公假：不計薪（扣一天）
+       曠職：扣一天
+       事假超出特休餘額的時數：按 8 小時＝1 天扣
+       到職日之前、最後工作日之後：不計薪
+   - 月份勾選「已發薪・鎖定」後，就不會再跟著打卡資料變動。
+   這支檔案跟 index.html 共用全域變數（EMPLOYEES、ATT、dayStatus、leaveLedger…）。
+   ============================================================ */
+(function(){
+const PAYROLL_EMAIL = 'evatzeng@taitra.org.tw';
+const TZ = 'Europe/Istanbul';
+
+const DEF_SET={ceiling:297270,stampRate:0.759,stampEx:250.70,lunchUSD:10,lunchEx:300,transport:3628,erN:21.75,eeN:15,erR:24.75,eeR:7.5,lunchCutoff:'12:00',officialUnpaid:true};
+const SET_LAB={ceiling:'SGK 基數上限（TL）',stampRate:'印花稅率（%）',stampEx:'印花稅免稅額（TL）',lunchUSD:'午餐津貼（USD／天）',lunchEx:'午餐免稅額（TL／天）',transport:'交通補助（TL／月）',erN:'雇主負擔 %（一般）',eeN:'員工自付 %（一般）',erR:'雇主負擔 %（退休）',eeR:'員工自付 %（退休）'};
+
+let S=null, PDB=null, months={}, loaded=false, loading=false, timer=null, writing=false, again=false, built=false;
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=v=>Math.round(v*100)/100;
+const status=t=>{const el=$('prStatus'); if(el) el.textContent=t;};
+const toast=t=>{const el=$('prToast'); if(!el) return; el.textContent=t; el.style.opacity=1; setTimeout(()=>el.style.opacity=0,1800);};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+
+function signedEmail(){
+  try{ const u=AUTH && AUTH.currentUser; return ((u&&u.email)||'').toLowerCase(); }catch(e){ return ''; }
+}
+function allowed(){
+  const previewing = typeof isPreviewing==='function' && isPreviewing();
+  return !previewing && typeof CURRENT!=='undefined' && CURRENT && CURRENT.role==='admin' && signedEmail()===PAYROLL_EMAIL;
+}
+
+/* ---------- 打卡 → 天數 ---------- */
+const istFmt=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function istMinutes(ms){ const [h,m]=istFmt.format(new Date(ms)).split(':').map(Number); return h*60+m; }
+function cutoffMin(){ const [h,m]=String(S.set.lunchCutoff||'12:00').split(':').map(Number); return (h||0)*60+(m||0); }
+function todayIst(){ return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()); }
+
+function attFor(empId, ym){
+  const e=(typeof EMPLOYEES!=='undefined' && EMPLOYEES[empId]) || null;
+  if(!e) return null;
+  const dates=monthDates(ym), today=todayIst(), cut=cutoffMin();
+  const c={employed:0,lunch:0,late:0,biz:0,sick:0,official:0,absent:0,excessH:0};
+  dates.forEach(date=>{
+    if(e.hireDate && date<e.hireDate) return;
+    if(e.lastDay && date>e.lastDay) return;
+    c.employed++;
+    const st=dayStatus(empId,date);
+    if(st==='business'){ c.biz++; return; }
+    if(st==='sick_doc'){ c.sick++; return; }
+    if(st==='official'){ c.official++; return; }
+    if(st==='absent'){ c.absent++; return; }
+    if(st!=='work' || date>today) return;
+    const rec=ATT[`${empId}|${date}`];
+    if(rec && rec.inMs){ if(istMinutes(rec.inMs)<cut) c.lunch++; else c.late++; }
+  });
+  /* 事假（或特休）超出特休餘額的部分 */
+  try{
+    leaveLedger(empId).detail.forEach(d=>{
+      if(d.why==='short' && d.r.date && d.r.date.startsWith(ym) && (d.r.type==='personal'||d.r.type==='annual'))
+        c.excessH += d.r.hours - d.from;
+    });
+  }catch(err){ console.warn('[payroll ledger]',err); }
+  const unpaid = c.absent + (S.set.officialUnpaid?c.official:0) + c.excessH/HOURS_PER_DAY;
+  const base = c.employed>=dates.length ? 30 : Math.min(30,c.employed);
+  return { paid:Math.max(0,r2(base-unpaid)), work:c.lunch, c, base };
+}
+function attNote(a){
+  if(!a) return '';
+  const c=a.c, parts=[];
+  parts.push(`午餐 ${c.lunch} 天（12 點前到）`);
+  if(c.late) parts.push(`12 點後才到 ${c.late} 天`);
+  if(c.biz) parts.push(`公出 ${c.biz} 天（不給午餐）`);
+  if(c.sick) parts.push(`病假 ${c.sick} 天（照付）`);
+  if(c.official) parts.push(`公假 ${c.official} 天${S.set.officialUnpaid?'（扣薪）':''}`);
+  if(c.absent) parts.push(`曠職 ${c.absent} 天（扣薪）`);
+  if(c.excessH) parts.push(`超額事假 ${r2(c.excessH)} 小時（扣薪）`);
+  if(a.base<30) parts.push(`在職 ${a.base} 天`);
+  return parts.join(' · ');
+}
+function guessEmp(name){
+  const nm=norm(name); if(!nm) return '';
+  const list=Object.values(EMPLOYEES||{});
+  let hit=list.filter(e=>norm(e.name)===nm);
+  if(hit.length!==1) hit=list.filter(e=>{const en=norm(e.name); return en && (nm.split(' ')[0]===en.split(' ')[0]);});
+  return hit.length===1?hit[0].id:'';
+}
+/* 依打卡更新自動欄位；有變動回傳 true */
+function syncAuto(){
+  if(!S || S.locked) return false;
+  let ch=false;
+  S.people.forEach(p=>{
+    if(p.type!=='local' || !p.auto || !p.empId) return;
+    const a=attFor(p.empId,S.month); if(!a) return;
+    if(n(p.paid)!==a.paid){ p.paid=a.paid; ch=true; }
+    if(n(p.work)!==a.work){ p.work=a.work; ch=true; }
+  });
+  return ch;
+}
+
+/* ---------- 計算（跟原本的薪資計算頁相同） ---------- */
+function otUSD(p,o){if(o.usd!==''&&o.usd!=null)return Math.round(n(o.usd));const hr=n(p.salary)/30/8;return Math.round(hr*(1.5*n(o.n)+2*n(o.h)))}
+function calc(p){
+  const R=n(S.rate),s=S.set,loc=p.type==='local';
+  const salUSD=n(p.salary)*n(p.paid)/30,salTL=salUSD*R;
+  const lunchUSD=loc?n(p.work)*s.lunchUSD:0,lunchTL=lunchUSD*R;
+  const lunchEx=loc?Math.min(n(p.work)*s.lunchEx,lunchTL):0;
+  const transTL=loc&&p.trans?s.transport*n(p.paid)/30:0;
+  const ot=loc?(p.ot||[]).reduce((a,o)=>a+otUSD(p,o),0):0,otTL=ot*R;
+  const gross=salTL+lunchTL+transTL+otTL,taxable=gross-lunchEx;
+  const base=Math.min(taxable,s.ceiling);
+  const er=base*(p.retired?s.erR:s.erN)/100,ee=base*(p.retired?s.eeR:s.eeN)/100;
+  const stamp=Math.max(0,taxable*s.stampRate/100-s.stampEx);
+  const net=gross-ee-stamp;
+  return {salUSD,salTL,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
+    refund:ee+(p.stampSelf===false?0:stamp)};
+}
+
+/* ---------- 版面 ---------- */
+function buildPanel(){
+  if(built) return; built=true;
+  $('panel-payroll').innerHTML=`
+  <div class="pr">
+    <p class="section-title">薪資計算 Payroll <span class="pr-lock">🔒 只有 ${esc(PAYROLL_EMAIL)} 看得到</span></p>
+    <div class="pr-rate">
+      <label>薪資月份（換到新月份會沿用上個月的人員）<input id="prMonth" type="month"></label>
+      <label>已儲存的月份<select id="prSaved"><option value="">—</option></select></label>
+      <label>TCMB USD 買入匯率（döviz alış）<input id="prRate" type="number" step="0.00001" inputmode="decimal" placeholder="例如 50.5376"></label>
+      <div class="pr-note"><a href="https://www.tcmb.gov.tr/" target="_blank" rel="noopener">開啟 TCMB 首頁 ↗</a><br>「TCMB Döviz Kurları」的 USD <b>Alış</b>（左邊那欄）</div>
+    </div>
+    <label class="pr-chk pr-lockrow"><input type="checkbox" id="prLocked"> 本月已發薪・鎖定（天數不再跟著打卡更新）</label>
+    <p class="pr-warn" id="prRateWarn">請先輸入發薪日的 TCMB 匯率。</p>
+    <p class="pr-note" id="prStatus" role="status">讀取中…</p>
+
+    <div class="divider"></div>
+    <p class="section-title">本月應發</p>
+    <div class="pr-pay" id="prPay"></div>
+
+    <div class="divider"></div>
+    <p class="section-title">人員與本月資料</p>
+    <div class="pr-tools">
+      <button class="btn-mini" id="prAddLocal">＋ 新增當地雇員</button>
+      <button class="btn-mini" id="prAddExpat">＋ 新增駐外人員</button>
+    </div>
+    <div class="pr-people" id="prPeople"></div>
+
+    <div class="divider"></div>
+    <p class="section-title">薪資明細表</p>
+    <div class="pr-tools"><button class="btn-mini" id="prCopy">複製表格（貼到 Excel／Email）</button></div>
+    <div class="pr-scroll"><table id="prSheet" class="pr-table"></table></div>
+
+    <div class="divider"></div>
+    <p class="section-title">社保費計算方式</p>
+    <div class="pr-sum" id="prSgk"></div>
+    <label style="max-width:300px;margin-top:12px">另需繳納文書稅、教育捐及特別捐（TL）<input id="prExtra" type="number" step="0.01" inputmode="decimal"></label>
+
+    <div class="divider"></div>
+    <details class="pr-details">
+      <summary>年度參數與規則（2027 年調整時修改這裡）</summary>
+      <div class="pr-set" id="prSettings"></div>
+      <p class="pr-note">午餐津貼：上班卡在「午餐津貼截止時間」以前（伊斯坦堡時間）才算一天；公出／出差、病假、公假、休假當天不算。<br>
+      計薪天數：每月固定 30 天，扣掉曠職、公假（若勾選不計薪）、事假超出特休餘額的時數（8 小時＝1 天）；病假照付。到職或離職的月份按在職天數算。<br>
+      加班費：月薪 ÷ 30 ÷ 8 × 時數 × 1.5（平日）或 × 2（國定假日），每一筆四捨五入到整數美元。<br>
+      午餐津貼免稅額從 SGK 基數和印花稅基數扣除；SGK 基數有上限，印花稅不受上限影響。</p>
+    </details>
+    <div class="pr-tools" style="margin-top:12px">
+      <button class="btn-mini" id="prExport">下載備份（JSON）</button>
+      <label class="btn-mini pr-file">匯入備份（JSON）<input type="file" id="prImport" accept="application/json,.json" hidden></label>
+    </div>
+  </div>
+  <div id="prToast" class="pr-toast" role="status"></div>`;
+  wire();
+}
+
+function fillSaved(){
+  const ks=Object.keys(months).sort().reverse();
+  $('prSaved').innerHTML='<option value="">—</option>'+ks.map(k=>`<option value="${esc(k)}"${k===S.month?' selected':''}>${esc(k)}${months[k].locked?' 🔒':''}</option>`).join('');
+}
+function empOptions(sel){
+  const list=Object.values(EMPLOYEES||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  return `<option value="">— 未連結 —</option>`+list.map(e=>`<option value="${esc(e.id)}"${e.id===sel?' selected':''}>${esc(e.name)}${e.empNo?' ('+esc(e.empNo)+')':''}</option>`).join('');
+}
+function renderSettings(){
+  $('prSettings').innerHTML=Object.keys(SET_LAB).map(k=>`<label>${SET_LAB[k]}<input data-s="${k}" type="number" step="any" inputmode="decimal" value="${esc(S.set[k])}"></label>`).join('')
+   +`<label>午餐津貼截止時間<input data-st="lunchCutoff" type="time" value="${esc(S.set.lunchCutoff)}"></label>`
+   +`<label class="pr-chk"><input type="checkbox" data-sb="officialUnpaid"${S.set.officialUnpaid?' checked':''}> 公假不計薪（扣天數）</label>`;
+}
+function renderPeople(){
+  $('prPeople').innerHTML=S.people.map((p,i)=>{
+    const loc=p.type==='local';
+    const linked=loc && p.empId && EMPLOYEES[p.empId];
+    const autoOn=loc && p.auto && linked && !S.locked;
+    const a=linked?attFor(p.empId,S.month):null;
+    return `<div class="pr-person" data-i="${i}">
+      <div class="pr-row"><label>姓名<input data-k="name" value="${esc(p.name)}"></label>
+        <label>身分<select data-k="type"><option value="local"${loc?' selected':''}>當地雇員（發 TL）</option><option value="expat"${loc?'':' selected'}>駐外人員（發 USD）</option></select></label></div>
+      ${loc?`<div class="pr-row"><label>打卡系統的員工<select data-k="empId">${empOptions(p.empId)}</select></label>
+        <label class="pr-chk" style="align-self:end"><input type="checkbox" data-k="auto"${p.auto?' checked':''}${linked?'':' disabled'}> 天數依打卡自動帶入</label></div>`:''}
+      <div class="pr-row"><label>月薪 USD（gross）<input data-k="salary" type="number" step="0.01" inputmode="decimal" value="${esc(p.salary)}"></label>
+        <label>計薪天數（/30）<input data-k="paid" type="number" step="0.01" inputmode="decimal" value="${esc(p.paid)}"${autoOn?' readonly class="pr-auto"':''}></label></div>
+      ${loc?`<div class="pr-row"><label>午餐津貼天數<input data-k="work" type="number" step="1" inputmode="numeric" value="${esc(p.work)}"${autoOn?' readonly class="pr-auto"':''}></label>
+        <label class="pr-chk" style="align-self:end"><input type="checkbox" data-k="trans"${p.trans?' checked':''}> 領交通補助</label></div>
+        ${a?`<div class="pr-att${autoOn?'':' off'}" data-att="${i}">${esc(attNote(a))}${autoOn?'':`<br><span>打卡算出：計薪 ${a.paid} 天、午餐 ${a.work} 天${S.locked?'（本月已鎖定，沒有套用）':'（沒有勾自動帶入，沒有套用）'}</span>`}</div>`:''}`:''}
+      <div class="pr-row"><label class="pr-chk"><input type="checkbox" data-k="retired"${p.retired?' checked':''}> 退休（SGK 費率不同）</label>
+        ${loc?'':`<label class="pr-chk"><input type="checkbox" data-k="stampSelf"${p.stampSelf===false?'':' checked'}> 印花稅也由本人轉入</label>`}</div>
+      ${loc?`<div><b style="font-size:13px">加班</b>
+        ${(p.ot||[]).map((o,j)=>`<div class="pr-ot" data-j="${j}">
+          <label class="lab">說明<input data-o="lab" value="${esc(o.lab)}"></label>
+          <label>平日時數<input data-o="n" type="number" step="0.5" inputmode="decimal" value="${esc(o.n)}"></label>
+          <label>假日時數<input data-o="h" type="number" step="0.5" inputmode="decimal" value="${esc(o.h)}"></label>
+          <label>或金額 USD<input data-o="usd" type="number" step="1" inputmode="decimal" value="${esc(o.usd)}"></label>
+          <button class="btn-mini" data-del="${j}" aria-label="刪除這筆加班">✕</button></div>`).join('')}
+        <button class="btn-mini" data-addot style="margin-top:6px">＋ 加班</button></div>`:''}
+      <button class="btn-mini pr-rm" data-rm>移除此人</button>
+    </div>`}).join('');
+}
+function renderResults(){
+  const R=n(S.rate);
+  $('prRateWarn').style.display=R>0?'none':'block';
+  const rs=S.people.map(calc),P=S.people;
+  const sum=k=>rs.reduce((a,r)=>a+r[k],0);
+  $('prPay').innerHTML=P.map((p,i)=>{const r=rs[i];return p.type==='local'
+    ?`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">₺ ${f2(r.net)}</div><small>實發 TL ≈ US$ ${f2(r.netUSD)}</small></div>`
+    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.salUSD)}</div><small>發 USD；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
+    +`<div class="pr-card soft"><b>當地雇員 TL 合計</b><div class="pr-big">₺ ${f2(P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].net:0),0))}</div><small>匯率 ${R?R:'—'}</small></div>`;
+  const cols=P.map(p=>`<th>${esc(p.name)}${p.retired?'<br><span class="pr-note">Retired</span>':''}</th>`).join('');
+  const L=(lab,k,cls='')=>`<tr class="${cls}"><td>${lab}</td>${rs.map(r=>`<td>${f2(r[k])}</td>`).join('')}<td>${f2(sum(k))}</td></tr>`;
+  const sec=t=>`<tr class="sec"><td colspan="${P.length+2}">${t}</td></tr>`;
+  const days=(lab,k)=>`<tr><td>${lab}</td>${P.map(p=>`<td>${p.type==='local'||k==='paid'?esc(p[k]):''}</td>`).join('')}<td></td></tr>`;
+  $('prSheet').innerHTML=`<thead><tr><th>Payroll / ${esc(S.month)}</th>${cols}<th>Total</th></tr></thead><tbody>
+    ${sec('Days')}${days('Paid days (/30)','paid')}${days('Lunch allowance days','work')}
+    ${sec('Gross')}
+    ${L('1 Gross Salary US$','salUSD')}${L('1-1 Gross Salary TL₺','salTL')}
+    ${L('2 Lunch Allowance US$','lunchUSD')}${L('2-1 Lunch Allowance TL₺','lunchTL')}${L('2-2 Lunch Exception TL₺','lunchEx')}
+    ${L('3 Transportation TL₺','transTL')}${L('4 Overtime US$','ot')}${L('4-1 Overtime TL₺','otTL')}
+    ${sec('SGK & Tax')}
+    ${L('5 SGK Base TL₺ (1-1)+(2-1)+(3)+(4-1)−(2-2)','base')}
+    ${L('6 Employer SGK share','er')}${L('7 Employee SGK share','ee')}${L('8 Total SGK premium','tot')}
+    ${L('9 Stamp Tax TL₺','stamp')}
+    ${sec('Net')}
+    ${L('10 Net salary TL₺','net','key')}${L('10 Net salary US$','netUSD')}
+    </tbody>`;
+  const ex=P.reduce((a,p,i)=>a+(p.type==='expat'?rs[i].tot:0),0),
+        ler=P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].er:0),0),
+        lee=P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].ee:0),0);
+  $('prSgk').innerHTML=`<span>① 本會負擔駐外人員報銷額</span><span class="num">₺ ${f2(ex)}</span>
+    <span>② 本會負擔當地雇員報銷額</span><span class="num">₺ ${f2(ler)}</span>
+    <span>③ 當地雇員社保費自付額</span><span class="num">₺ ${f2(lee)}</span>
+    <span class="tot">以上總計繳款 ①+②+③</span><span class="num tot">₺ ${f2(ex+ler+lee)}</span>
+    <span>本會報銷金額 ①+②（總繳款 − 當地雇員自付額）</span><span class="num">₺ ${f2(ex+ler)}</span>
+    <span>另需繳納文書稅、教育捐及特別捐</span><span class="num">₺ ${f2(n(S.extra))}</span>`;
+}
+function renderAllPr(){
+  $('prMonth').value=S.month||''; $('prRate').value=S.rate||''; $('prExtra').value=S.extra||'';
+  $('prLocked').checked=!!S.locked;
+  renderSettings(); syncAuto(); renderPeople(); renderResults(); fillSaved();
+}
+
+/* ---------- 儲存 ---------- */
+async function flush(){
+  if(!PDB||!S||!/^\d{4}-\d{2}$/.test(S.month||'')||!allowed())return;
+  if(writing){again=true;return}
+  writing=true; status('儲存中…');
+  const body=clone({...S,updatedAt:new Date().toISOString()});
+  try{ await PDB.collection('payrolls').doc(S.month).set(body); months[S.month]=body; fillSaved(); status('已儲存 · '+new Date().toLocaleTimeString()); }
+  catch(e){ console.error('[payroll save]',e); status(e&&e.code==='permission-denied'?'沒有權限儲存（請確認 Firestore 規則已更新）':'儲存失敗，請稍後再改一次'); }
+  writing=false; if(again){again=false;flush()}
+}
+function changed(){ renderResults(); clearTimeout(timer); timer=setTimeout(flush,900); }
+
+function blankMonth(m){
+  const prev=Object.keys(months).filter(k=>k<m).sort().pop();
+  const src=prev?months[prev]:null;
+  if(!src) return {month:m,rate:'',extra:'',locked:false,set:{...DEF_SET},people:[]};
+  return {month:m,rate:'',extra:src.extra||'',locked:false,set:{...DEF_SET,...src.set},
+    people:src.people.map(p=>({...p,ot:[],paid:30,work:0,empId:p.empId||(p.type==='local'?guessEmp(p.name):''),auto:p.type==='local'?(p.auto!==false):false}))};
+}
+function openMonth(m){
+  if(months[m]){ S=clone(months[m]); S.set={...DEF_SET,...S.set}; renderAllPr(); status(S.locked?'本月已鎖定':'已載入'); return; }
+  S=blankMonth(m); renderAllPr(); changed();
+}
+
+async function load(){
+  if(loaded||loading) return; loading=true;
+  status('讀取中…');
+  try{
+    PDB=firebase.firestore();
+    const snap=await PDB.collection('payrolls').get();
+    snap.forEach(d=>{ months[d.id]=d.data(); });
+    loaded=true;
+    const ks=Object.keys(months).sort();
+    const cur=currentYm();
+    if(ks.length) openMonth(cur);   // 本月還沒有資料時，自動沿用上個月的人員建立
+    else { S={month:cur,rate:'',extra:'',locked:false,set:{...DEF_SET},people:[]}; renderAllPr(); status('還沒有資料：可以按下方「匯入備份」，或直接新增人員'); }
+  }catch(e){
+    console.error('[payroll load]',e);
+    status(e&&e.code==='permission-denied'?'沒有權限讀取薪資資料（請確認 Firestore 規則已更新）':'讀取失敗，請重新整理');
+  }
+  loading=false;
+}
+
+/* ---------- 事件 ---------- */
+function wire(){
+  $('prMonth').addEventListener('change',e=>{const m=e.target.value;if(/^\d{4}-\d{2}$/.test(m)&&m!==S.month)openMonth(m)});
+  $('prSaved').addEventListener('change',e=>{const m=e.target.value;if(m&&m!==S.month)openMonth(m)});
+  $('prRate').addEventListener('input',e=>{S.rate=e.target.value;changed()});
+  $('prExtra').addEventListener('input',e=>{S.extra=e.target.value;changed()});
+  $('prLocked').addEventListener('change',e=>{S.locked=e.target.checked; syncAuto(); renderPeople(); changed();});
+  $('prSettings').addEventListener('input',e=>{
+    const d=e.target.dataset;
+    if(d.s){S.set[d.s]=n(e.target.value)}
+    else if(d.st){S.set[d.st]=e.target.value}
+    else if(d.sb){S.set[d.sb]=e.target.checked}
+    else return;
+    if(d.st||d.sb){ syncAuto(); renderPeople(); }
+    changed();
+  });
+  const pe=$('prPeople');
+  pe.addEventListener('input',e=>{
+    const card=e.target.closest('.pr-person');if(!card)return;const p=S.people[+card.dataset.i];
+    const k=e.target.dataset.k,o=e.target.dataset.o;
+    if(o){const row=e.target.closest('.pr-ot');p.ot[+row.dataset.j][o]=e.target.value}
+    else if(k){
+      if(e.target.readOnly) return;
+      p[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+      if(k==='type'){ if(p.type==='local'){p.trans=true;p.work=p.work||0;p.ot=p.ot||[];p.empId=p.empId||guessEmp(p.name);p.auto=!!p.empId}else{p.auto=false} }
+      if(k==='empId'){ p.auto=!!p.empId; }
+      if(k==='type'||k==='empId'||k==='auto'){ syncAuto(); renderPeople(); }
+    }
+    changed();
+  });
+  pe.addEventListener('click',e=>{
+    const card=e.target.closest('.pr-person');if(!card)return;const i=+card.dataset.i,p=S.people[i];
+    if(e.target.closest('[data-addot]')){(p.ot=p.ot||[]).push({lab:'',n:0,h:0,usd:''})}
+    else if(e.target.dataset.del!=null){p.ot.splice(+e.target.dataset.del,1)}
+    else if(e.target.closest('[data-rm]')){ if(!confirm(`把 ${p.name||'這個人'} 從 ${S.month} 的薪資表移除？`))return; S.people.splice(i,1)}
+    else return;
+    renderPeople();changed();
+  });
+  $('prAddLocal').addEventListener('click',()=>{S.people.push({name:'',type:'local',retired:false,salary:0,paid:30,work:0,trans:true,ot:[],empId:'',auto:false});renderPeople();changed()});
+  $('prAddExpat').addEventListener('click',()=>{S.people.push({name:'',type:'expat',retired:false,salary:0,paid:30,work:0,trans:false,ot:[],stampSelf:true});renderPeople();changed()});
+  $('prCopy').addEventListener('click',async()=>{
+    const t=[...$('prSheet').rows].map(r=>[...r.cells].map(c=>c.innerText.replace(/\n/g,' ')).join('\t')).join('\n')+`\nUS$:TL = 1:${S.rate}`;
+    try{await navigator.clipboard.writeText(t);toast('已複製，可貼到 Excel')}catch(e){toast('無法自動複製，請手動選取表格')}
+  });
+  $('prExport').addEventListener('click',()=>{
+    const data=Object.keys(months).sort().map(id=>({id,data:months[id]}));
+    const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=`payroll-backup-${todayIst()}.json`;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  $('prImport').addEventListener('change',async e=>{
+    const f=e.target.files[0]; e.target.value=''; if(!f) return;
+    let list;
+    try{ const j=JSON.parse(await f.text()); list=Array.isArray(j)?j:Object.entries(j).map(([id,data])=>({id,data})); }
+    catch(err){ toast('檔案不是正確的 JSON'); return; }
+    list=list.filter(x=>x&&/^\d{4}-\d{2}$/.test(x.id)&&x.data&&Array.isArray(x.data.people));
+    if(!list.length){ toast('檔案裡沒有薪資月份'); return; }
+    const over=list.filter(x=>months[x.id]).map(x=>x.id);
+    if(!confirm(`匯入 ${list.map(x=>x.id).join('、')}？`+(over.length?`\n${over.join('、')} 已經有資料，會被覆蓋。`:''))) return;
+    try{
+      for(const x of list){
+        const d=clone(x.data); d.month=x.id; d.set={...DEF_SET,...d.set};
+        d.people.forEach(p=>{ if(p.type==='local'){ p.empId=p.empId||guessEmp(p.name); if(p.auto==null) p.auto=false; } });
+        if(d.locked==null) d.locked=true;
+        await PDB.collection('payrolls').doc(x.id).set(d); months[x.id]=d;
+      }
+      openMonth(list[list.length-1].id); toast('已匯入');
+    }catch(err){ console.error(err); toast('匯入失敗：'+(err.code||err.message)); }
+  });
+}
+
+/* ---------- 給 index.html 呼叫 ---------- */
+window.payrollGate=function(){
+  const btn=$('payrollTabBtn'), ok=allowed();
+  if(btn) btn.style.display=ok?'':'none';
+  if(!ok){
+    const panel=$('panel-payroll');
+    if(panel && panel.style.display!=='none'){ panel.style.display='none'; const ov=document.querySelector('#adminUI .tab[data-tab="overview"]'); if(ov) ov.click(); }
+    return;
+  }
+  /* 打卡、假單資料變動時，更新自動帶入的天數（不重畫輸入欄，免得打字被打斷） */
+  if(loaded && S && built){
+    const ch=syncAuto();
+    S.people.forEach((p,i)=>{
+      const card=document.querySelector(`#prPeople .pr-person[data-i="${i}"]`); if(!card) return;
+      ['paid','work'].forEach(k=>{ const el=card.querySelector(`input[data-k="${k}"]`); if(el && el.readOnly && document.activeElement!==el) el.value=p[k]; });
+      const note=card.querySelector('.pr-att'); if(note && p.empId){ const a=attFor(p.empId,S.month); if(a && p.auto && !S.locked) note.textContent=attNote(a); }
+    });
+    if(ch) changed(); else renderResults();
+  }
+};
+window.payrollOpen=function(){
+  if(!allowed()) return;
+  buildPanel(); load();
+};
+window.payrollSignOut=function(){
+  S=null; months={}; loaded=false; PDB=null; built=false;
+  const panel=$('panel-payroll'); if(panel) panel.innerHTML='';
+};
+})();

@@ -132,6 +132,12 @@ service cloud.firestore {
         && request.resource.data.get('log', []).size() >= resource.data.get('log', []).size();
     }
 
+    // 薪資表（打卡系統的「💰 薪資」分頁）：只有 Eva，其他主控端（包括 Tasha）也讀不到
+    match /payrolls/{month} {
+      allow read, write: if signedIn()
+        && request.auth.token.email == 'evatzeng@taitra.org.tw';
+    }
+
     // 一對一面談紀錄：只有 Eva
     match /oneOnOne/{docId} {
       allow read, write: if signedIn()

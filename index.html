@@ -465,6 +465,46 @@
   .dlg-back{ backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
   .rc-pick button{ border-radius:12px; } .rc-pick button:first-child{ background:var(--grad); color:#fff; border:0; }
 
+  /* ===== 薪資（payroll.js） ===== */
+  .pr label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5b6b7b}
+  .pr input:not([type=checkbox]),.pr select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 9px;min-height:40px;width:100%}
+  .pr input.pr-auto{background:var(--navy-soft);color:var(--navy);font-weight:700}
+  .pr-lock{font-size:12px;font-weight:400;color:#5b6b7b;margin-left:8px}
+  .pr-rate{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;background:var(--navy-soft);padding:14px;border-radius:10px}
+  .pr-note{color:#5b6b7b;font-size:12px;margin:6px 0 0}
+  .pr-note a{color:var(--navy)}
+  .pr-warn{color:var(--bad);font-size:13px;margin:8px 0 0}
+  .pr .pr-chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+  .pr-lockrow{margin-top:10px}
+  .pr-pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .pr-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+  .pr-card.soft{background:var(--navy-soft)}
+  .pr-card small{color:#5b6b7b;font-size:12px;display:block}
+  .pr-big{font-size:22px;font-weight:800;color:var(--bad);margin:4px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .pr .pr-file{cursor:pointer;display:inline-flex;flex-direction:row;align-items:center;font-size:12px;color:var(--navy)}
+  .pr-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+  .pr-person{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:9px;align-content:start;background:#fff}
+  .pr-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .pr-att{font-size:12px;color:var(--navy);background:var(--navy-soft);border-radius:6px;padding:7px 9px;line-height:1.5}
+  .pr-att.off{color:#5b6b7b;background:#f4f6f9}
+  .pr-ot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:5px;align-items:end;margin-top:6px}
+  .pr-rm{justify-self:start}
+  .pr-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .pr-table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+  .pr-table th,.pr-table td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-table th:first-child,.pr-table td:first-child{text-align:left;white-space:normal;min-width:200px;position:sticky;left:0;background:#fff}
+  .pr-table thead th{background:var(--navy-soft)}
+  .pr-table tr.key td{font-weight:800;color:var(--bad)}
+  .pr-table tr.sec td{background:#f4f6f9;font-weight:700;color:#5b6b7b;text-align:left}
+  .pr-sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;max-width:620px;font-size:14px}
+  .pr-sum .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-sum .tot{font-weight:800;border-top:1px solid var(--line);padding-top:6px}
+  .pr-details{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .pr-details summary{cursor:pointer;font-weight:700}
+  .pr-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+  .pr-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 15px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+  @media(max-width:600px){.pr-ot{grid-template-columns:repeat(3,minmax(0,1fr))}.pr-ot .lab{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -650,6 +690,7 @@
         <button class="tab" data-tab="employees" data-i18n="tab_emp">員工設定</button>
         <button class="tab" data-tab="leavereview"><span data-i18n="tab_leave_review">請假審核</span><span class="tab-badge" id="pendingBadge" style="display:none"></span></button>
         <button class="tab" data-tab="receipts"><span data-i18n="tab_receipts">報帳收據</span><span class="tab-badge" id="rcBadge" style="display:none"></span></button>
+        <button class="tab" data-tab="payroll" id="payrollTabBtn" style="display:none">💰 薪資</button>
       </div>
 
       <div class="todo" id="adminTodo"></div>
@@ -783,6 +824,9 @@
       </div>
 
       <!-- 報帳收據（主控端） -->
+      <!-- 薪資（只有 Eva 看得到；內容由 payroll.js 產生） -->
+      <div class="card tabpanel" id="panel-payroll" style="display:none;"></div>
+
       <div class="card tabpanel" id="panel-receipts" style="display:none;">
         <p class="section-title" data-i18n="rc_upload_title">上傳收據</p>
         <div id="rcFormAdmin"></div>
@@ -1948,6 +1992,7 @@ AUTH.onAuthStateChanged(async (user)=>{
   if(!user){
     endPreviewState();
     stopListeners(); CURRENT=null; EMPLOYEES={};
+    if(window.payrollSignOut) window.payrollSignOut();
     document.getElementById('appView').style.display='none';
     document.getElementById('loginView').style.display='block';
     document.getElementById('loginPw').value='';
@@ -2172,6 +2217,7 @@ function renderAll(){
     safe(renderEmpAdmin,'employees');
     safe(renderAllRequests,'requests');
     safe(renderAdminTodo,'todo');
+    if(window.payrollGate) safe(window.payrollGate,'payroll');
   }
   if(!RC_EDITING) safe(renderReceipts,'receipts');   // 編輯中不重畫，免得輸入被洗掉
 }
@@ -3075,9 +3121,10 @@ document.querySelectorAll('[data-tab]').forEach(tab=>{
   tab.onclick=()=>{
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));
     tab.classList.add('active');
-    ['overview','monthly','daily','employees','leavereview','receipts'].forEach(p=>{
+    ['overview','monthly','daily','employees','leavereview','receipts','payroll'].forEach(p=>{
       document.getElementById('panel-'+p).style.display = (p===tab.dataset.tab)?'block':'none';
     });
+    if(tab.dataset.tab==='payroll' && window.payrollOpen) window.payrollOpen();
     if(tab.dataset.tab==='leavereview') renderAllRequests();
     if(tab.dataset.tab==='overview') renderOverviewDashboard();
   };
@@ -3386,8 +3433,8 @@ function statusTextFor(id,date){
 /* 這一天公司要不要支薪 */
 function isPaidDay(id,date){
   const st=dayStatus(id,date);
-  if(st==='absent'||st==='gone') return false;
-  if(st==='leave'||st==='sick_doc'||st==='business'||st==='official') return true;
+  if(st==='absent'||st==='gone'||st==='official') return false;   // 公假不計薪
+  if(st==='leave'||st==='sick_doc'||st==='business') return true;
   const rec=ATT[`${id}|${date}`];
   if(rec && rec.inMs && rec.outMs) return true;
   if(!rec && holidayOf(date)) return true;
@@ -5020,5 +5067,6 @@ setInterval(tickClock,1000); tickClock();
 applyI18n();
 IP_READY = checkClientIP();
 </script>
+<script src="payroll.js"></script>
 </body>
 </html>
