@@ -228,7 +228,9 @@ function renderResults(){
   $('prRateWarn').style.display=R>0?'none':'block';
   const P=bySalary(S.people), rs=P.map(calc);   // 依月薪由高到低排
   const sum=k=>rs.reduce((a,r)=>a+r[k],0);
-  const hasBonus=rs.some(r=>r.bonusUSD);
+  const hasBonus=rs.some(r=>r.bonusUSD), anyRet=P.some(p=>p.retired);
+  const pct=v=>`${n(v)}%`;
+  const taxF=hasBonus?'(1-1)+(1-3)+(2-1)+(3)+(4-1)−(2-2)':'(1-1)+(2-1)+(3)+(4-1)−(2-2)';
   $('prPay').innerHTML=P.map((p,i)=>{const r=rs[i];return p.type==='local'
     ?`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">₺ ${f2(r.net)}</div><small>實發 TL ≈ US$ ${f2(r.netUSD)}</small></div>`
     :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.payUSD)}</div><small>發 USD；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
@@ -245,9 +247,11 @@ function renderResults(){
     ${L('2 Lunch Allowance US$','lunchUSD')}${L('2-1 Lunch Allowance TL₺','lunchTL')}${L('2-2 Lunch Exception TL₺','lunchEx')}
     ${L('3 Transportation TL₺','transTL')}${L('4 Overtime US$','ot')}${L('4-1 Overtime TL₺','otTL')}
     ${sec('SGK & Tax')}
-    ${L(hasBonus?'5 SGK Base TL₺ (1-1)+(1-3)+(2-1)+(3)+(4-1)−(2-2)':'5 SGK Base TL₺ (1-1)+(2-1)+(3)+(4-1)−(2-2)','base')}
-    ${L('6 Employer SGK share','er')}${L('7 Employee SGK share','ee')}${L('8 Total SGK premium','tot')}
-    ${L('9 Stamp Tax TL₺','stamp')}
+    ${L(`5 SGK Base TL₺ ${taxF}<br><span class="pr-note">上限 ₺${f2(n(S.set.ceiling))}，超過以上限計</span>`,'base')}
+    ${L(`6 Employer SGK share<br><span class="pr-note">(5) × ${pct(S.set.erN)}${anyRet?`（退休 ${pct(S.set.erR)}）`:''}</span>`,'er')}
+    ${L(`7 Employee SGK share<br><span class="pr-note">(5) × ${pct(S.set.eeN)}${anyRet?`（退休 ${pct(S.set.eeR)}）`:''}</span>`,'ee')}
+    ${L(`8 Total SGK premium<br><span class="pr-note">(6) + (7)</span>`,'tot')}
+    ${L(`9 Stamp Tax TL₺<br><span class="pr-note">[ ${taxF} ] × ${pct(S.set.stampRate)} − ₺${f2(n(S.set.stampEx))}（不受 SGK 上限影響，最低 0）</span>`,'stamp')}
     ${sec('Net')}
     ${L('10 Net salary TL₺','net','key')}${L('10 Net salary US$','netUSD')}
     </tbody>`;
