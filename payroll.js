@@ -109,16 +109,17 @@ function otUSD(p,o){if(o.usd!==''&&o.usd!=null)return Math.round(n(o.usd));const
 function calc(p){
   const R=n(S.rate),s=S.set,loc=p.type==='local';
   const salUSD=n(p.salary)*n(p.paid)/30,salTL=salUSD*R;
+  const bonusUSD=n(p.bonus),bonusTL=bonusUSD*R;   // 加發月薪（ikramiye）：不按天數比例，計入 SGK 基數與印花稅
   const lunchUSD=loc?n(p.work)*s.lunchUSD:0,lunchTL=lunchUSD*R;
   const lunchEx=loc?Math.min(n(p.work)*s.lunchEx,lunchTL):0;
   const transTL=loc&&p.trans?s.transport*n(p.paid)/30:0;
   const ot=loc?(p.ot||[]).reduce((a,o)=>a+otUSD(p,o),0):0,otTL=ot*R;
-  const gross=salTL+lunchTL+transTL+otTL,taxable=gross-lunchEx;
+  const gross=salTL+bonusTL+lunchTL+transTL+otTL,taxable=gross-lunchEx;
   const base=Math.min(taxable,s.ceiling);
   const er=base*(p.retired?s.erR:s.erN)/100,ee=base*(p.retired?s.eeR:s.eeN)/100;
   const stamp=Math.max(0,taxable*s.stampRate/100-s.stampEx);
   const net=gross-ee-stamp;
-  return {salUSD,salTL,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
+  return {salUSD,salTL,bonusUSD,bonusTL,payUSD:salUSD+bonusUSD,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
     refund:ee+(p.stampSelf===false?0:stamp)};
 }
 
@@ -147,6 +148,8 @@ function buildPanel(){
     <div class="pr-tools">
       <button class="btn-mini" id="prAddLocal">＋ 新增當地雇員</button>
       <button class="btn-mini" id="prAddExpat">＋ 新增駐外人員</button>
+      <button class="btn-mini" id="prBonusAll">🎁 當地雇員加發一個月薪水</button>
+      <button class="btn-mini" id="prBonusClear">清除加發</button>
     </div>
     <div class="pr-people" id="prPeople"></div>
 
@@ -201,6 +204,7 @@ function renderPeople(){
         <label>身分<select data-k="type"><option value="local"${loc?' selected':''}>當地雇員（發 TL）</option><option value="expat"${loc?'':' selected'}>駐外人員（發 USD）</option></select></label></div>
       ${loc?`<div class="pr-row"><label>打卡系統的員工<select data-k="empId">${empOptions(p.empId)}</select></label>
         <label class="pr-chk" style="align-self:end"><input type="checkbox" data-k="auto"${p.auto?' checked':''}${linked?'':' disabled'}> 天數依打卡自動帶入</label></div>`:''}
+      <div class="pr-row"><label>加發月薪 USD（ikramiye）<input data-k="bonus" type="number" step="0.01" inputmode="decimal" value="${esc(p.bonus)}" placeholder="0"></label><span></span></div>
       <div class="pr-row"><label>月薪 USD（gross）<input data-k="salary" type="number" step="0.01" inputmode="decimal" value="${esc(p.salary)}"></label>
         <label>計薪天數（/30）<input data-k="paid" type="number" step="0.01" inputmode="decimal" value="${esc(p.paid)}"${autoOn?' readonly class="pr-auto"':''}></label></div>
       ${loc?`<div class="pr-row"><label>午餐津貼天數<input data-k="work" type="number" step="1" inputmode="numeric" value="${esc(p.work)}"${autoOn?' readonly class="pr-auto"':''}></label>
@@ -222,11 +226,12 @@ function renderPeople(){
 function renderResults(){
   const R=n(S.rate);
   $('prRateWarn').style.display=R>0?'none':'block';
-  const rs=S.people.map(calc),P=S.people;
+  const P=bySalary(S.people), rs=P.map(calc);   // 依月薪由高到低排
   const sum=k=>rs.reduce((a,r)=>a+r[k],0);
+  const hasBonus=rs.some(r=>r.bonusUSD);
   $('prPay').innerHTML=P.map((p,i)=>{const r=rs[i];return p.type==='local'
     ?`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">₺ ${f2(r.net)}</div><small>實發 TL ≈ US$ ${f2(r.netUSD)}</small></div>`
-    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.salUSD)}</div><small>發 USD；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
+    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.payUSD)}</div><small>發 USD；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
     +`<div class="pr-card soft"><b>當地雇員 TL 合計</b><div class="pr-big">₺ ${f2(P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].net:0),0))}</div><small>匯率 ${R?R:'—'}</small></div>`;
   const cols=P.map(p=>`<th>${esc(p.name)}${p.retired?'<br><span class="pr-note">Retired</span>':''}</th>`).join('');
   const L=(lab,k,cls='')=>`<tr class="${cls}"><td>${lab}</td>${rs.map(r=>`<td>${f2(r[k])}</td>`).join('')}<td>${f2(sum(k))}</td></tr>`;
@@ -236,10 +241,11 @@ function renderResults(){
     ${sec('Days')}${days('Paid days (/30)','paid')}${days('Lunch allowance days','work')}
     ${sec('Gross')}
     ${L('1 Gross Salary US$','salUSD')}${L('1-1 Gross Salary TL₺','salTL')}
+    ${hasBonus?L('1-2 Extra Monthly Salary US$ (加發月薪)','bonusUSD')+L('1-3 Extra Monthly Salary TL₺','bonusTL'):''}
     ${L('2 Lunch Allowance US$','lunchUSD')}${L('2-1 Lunch Allowance TL₺','lunchTL')}${L('2-2 Lunch Exception TL₺','lunchEx')}
     ${L('3 Transportation TL₺','transTL')}${L('4 Overtime US$','ot')}${L('4-1 Overtime TL₺','otTL')}
     ${sec('SGK & Tax')}
-    ${L('5 SGK Base TL₺ (1-1)+(2-1)+(3)+(4-1)−(2-2)','base')}
+    ${L(hasBonus?'5 SGK Base TL₺ (1-1)+(1-3)+(2-1)+(3)+(4-1)−(2-2)':'5 SGK Base TL₺ (1-1)+(2-1)+(3)+(4-1)−(2-2)','base')}
     ${L('6 Employer SGK share','er')}${L('7 Employee SGK share','ee')}${L('8 Total SGK premium','tot')}
     ${L('9 Stamp Tax TL₺','stamp')}
     ${sec('Net')}
@@ -273,15 +279,16 @@ async function flush(){
 }
 function changed(){ renderResults(); clearTimeout(timer); timer=setTimeout(flush,900); }
 
+function bySalary(list){ return list.slice().sort((a,b)=>n(b.salary)-n(a.salary)); }
 function blankMonth(m){
   const prev=Object.keys(months).filter(k=>k<m).sort().pop();
   const src=prev?months[prev]:null;
   if(!src) return {month:m,rate:'',extra:'',locked:false,set:{...DEF_SET},people:[]};
   return {month:m,rate:'',extra:src.extra||'',locked:false,set:{...DEF_SET,...src.set},
-    people:src.people.map(p=>({...p,ot:[],paid:30,work:0,empId:p.empId||(p.type==='local'?guessEmp(p.name):''),auto:p.type==='local'?(p.auto!==false):false}))};
+    people:bySalary(src.people).map(p=>({...p,ot:[],bonus:'',paid:30,work:0,empId:p.empId||(p.type==='local'?guessEmp(p.name):''),auto:p.type==='local'?(p.auto!==false):false}))};
 }
 function openMonth(m){
-  if(months[m]){ S=clone(months[m]); S.set={...DEF_SET,...S.set}; renderAllPr(); status(S.locked?'本月已鎖定':'已載入'); return; }
+  if(months[m]){ S=clone(months[m]); S.set={...DEF_SET,...S.set}; S.people=bySalary(S.people); renderAllPr(); status(S.locked?'本月已鎖定':'已載入'); return; }
   S=blankMonth(m); renderAllPr(); changed();
 }
 
@@ -343,6 +350,11 @@ function wire(){
     renderPeople();changed();
   });
   $('prAddLocal').addEventListener('click',()=>{S.people.push({name:'',type:'local',retired:false,salary:0,paid:30,work:0,trans:true,ot:[],empId:'',auto:false});renderPeople();changed()});
+  $('prBonusAll').addEventListener('click',()=>{
+    S.people.forEach(p=>{ if(p.type==='local') p.bonus=n(p.salary); });
+    renderPeople(); changed(); toast('已幫當地雇員填入一個月月薪；駐外人員需要的話請在卡片上自己填');
+  });
+  $('prBonusClear').addEventListener('click',()=>{ S.people.forEach(p=>{ p.bonus=''; }); renderPeople(); changed(); });
   $('prAddExpat').addEventListener('click',()=>{S.people.push({name:'',type:'expat',retired:false,salary:0,paid:30,work:0,trans:false,ot:[],stampSelf:true});renderPeople();changed()});
   $('prCopy').addEventListener('click',async()=>{
     const t=[...$('prSheet').rows].map(r=>[...r.cells].map(c=>c.innerText.replace(/\n/g,' ')).join('\t')).join('\n')+`\nUS$:TL = 1:${S.rate}`;
