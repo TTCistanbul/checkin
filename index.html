@@ -515,6 +515,32 @@
   .cal-lunch.late{ font-size:10px; color:#8a94a0; text-decoration:line-through; }
   .ov-table th.ov-sum, .ov-table td.ov-sum{ background:var(--navy-soft); color:var(--navy); font-weight:800; min-width:46px; }
   .ov-table th.ov-sum.lunch, .ov-table td.ov-sum.lunch{ background:var(--good-bg); color:var(--good); }
+  /* ===== 我還沒完成的事（mytasks.js） ===== */
+  .mt-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; }
+  .mt-sub{ font-size:12px; color:#5b6b78; margin-top:2px; }
+  .mt-open{ text-decoration:none; white-space:nowrap; }
+  .mt-empty{ text-align:center; color:var(--good); font-weight:700; margin:12px 0 4px; }
+  .mt-sec{ margin-top:10px; border-left:4px solid #c9d2dc; padding-left:10px; }
+  .mt-sec ul{ list-style:none; margin:4px 0 0; padding:0; }
+  .mt-sname{ font-size:12px; font-weight:800; color:#5b6b78; }
+  .mt-over{ border-color:var(--bad); } .mt-over .mt-sname{ color:var(--bad); }
+  .mt-today{ border-color:#d9822b; } .mt-today .mt-sname{ color:#b5651d; }
+  .mt-soon{ border-color:var(--warn); } .mt-soon .mt-sname{ color:var(--warn); }
+  .mt-wait{ border-color:var(--leave); } .mt-wait .mt-sname{ color:var(--leave); }
+  .mt-item{ padding:7px 0; border-bottom:1px solid var(--line); }
+  .mt-item:last-child{ border-bottom:0; }
+  .mt-top{ display:flex; align-items:center; gap:8px; font-size:12px; }
+  .mt-stars{ color:#e0a100; letter-spacing:1px; } .mt-stars span{ color:#d3d9e0; }
+  .mt-st{ font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; background:var(--navy-soft); color:var(--navy); }
+  .mt-st.mt-pending{ background:var(--leave-bg); color:var(--leave); }
+  .mt-st.mt-notstarted{ background:#eef1f5; color:#5b6b78; }
+  .mt-title{ font-weight:700; font-size:15px; margin-top:2px; }
+  .mt-co{ font-weight:400; color:#5b6b78; }
+  .mt-when{ font-size:12px; color:#5b6b78; margin-top:1px; }
+  .mt-over .mt-when{ color:var(--bad); font-weight:700; }
+  @keyframes mtFlash{ 0%{ box-shadow:0 0 0 0 rgba(11,58,122,.55); } 100%{ box-shadow:0 0 0 14px rgba(11,58,122,0); } }
+  .mt-flash{ animation:mtFlash 1s ease-out 2; }
+  @media (prefers-reduced-motion:reduce){ .mt-flash{ animation:none; outline:3px solid var(--navy); } }
 </style>
 </head>
 <body>
@@ -606,6 +632,8 @@
         </details>
         <p class="hint" data-i18n="emp_rule">第一次按是上班，之後按是下班（以最後一次為準）。手機時間要正確，差超過 5 分鐘會被擋下。</p>
       </div>
+      <!-- 打完卡就看到自己還有什麼事沒做（資料來自任務追蹤表；mytasks.js） -->
+      <div class="card mt-card" id="myTasksCard" style="display:none"></div>
 
       <div class="card">
         <p class="section-title" data-i18n="my_log">我的考勤紀錄</p>
@@ -2009,6 +2037,7 @@ AUTH.onAuthStateChanged(async (user)=>{
     endPreviewState();
     stopListeners(); CURRENT=null; EMPLOYEES={};
     if(window.payrollSignOut) window.payrollSignOut();
+    if(window.myTasksStop) window.myTasksStop();
     document.getElementById('appView').style.display='none';
     document.getElementById('loginView').style.display='block';
     document.getElementById('loginPw').value='';
@@ -2236,6 +2265,7 @@ function renderAll(){
     if(window.payrollGate) safe(window.payrollGate,'payroll');
   }
   if(!RC_EDITING) safe(renderReceipts,'receipts');   // 編輯中不重畫，免得輸入被洗掉
+  if(window.myTasksSync) safe(window.myTasksSync,'mytasks');   // 員工（或預覽員工）才會讀任務；主控端畫面會自動停掉
 }
 
 /* ============================================================
@@ -2333,6 +2363,7 @@ async function punch(){
     flash.textContent = err && err.code==='permission-denied' ? t('punch_denied') : t('save_fail');
   }finally{
     PUNCHING=false; btn.disabled=false; renderToday();
+    if(flash.classList.contains('ok') && window.myTasksAfterPunch) window.myTasksAfterPunch();
   }
 }
 /* 備援：伺服器出錯時改用舊方式直接寫（標記 via=client，主控端可以看出來）。
@@ -2383,6 +2414,7 @@ async function punchViaServer(flash, btn){
     flash.textContent = zh ? '連不上打卡伺服器，請確認網路後再試；一直不行請告訴 Eva。' : 'Cannot reach the clock-in server. Check your connection and try again, or tell Eva.';
   }finally{
     PUNCHING=false; btn.disabled=false; renderToday();
+    if(flash.classList.contains('ok') && window.myTasksAfterPunch) window.myTasksAfterPunch();
   }
 }
 
@@ -5127,5 +5159,6 @@ applyI18n();
 IP_READY = checkClientIP();
 </script>
 <script src="payroll.js"></script>
+<script src="mytasks.js"></script>
 </body>
 </html>
