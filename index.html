@@ -1177,8 +1177,8 @@ const I18N = {
     pw_relogin:"為了安全，請先登出重新登入再改密碼。",
     total_paid_days:"公司支薪天數",
     wl_workdays:"上班日", wl_office:"到班", wl_lunch:"午餐津貼", wl_lunch_short:"午餐",
-    wl_rule:"12:00 前打上班卡才給", wl_not_given:"不給", wl_late_after:"12 點後才到",
-    wl_late_short:"12點後", wl_late_title:"12 點後才到，不給午餐津貼",
+    wl_rule:"12:00 前打上班卡才給；公假也給", wl_not_given:"不給", wl_late_after:"12 點後才到",
+    wl_late_short:"12點後", wl_late_title:"12 點後才到，不給午餐津貼", wl_incl_official:"含公假",
     warn_absent2:"⚠ 本月有連續 2 個工作日曠職。依土耳其勞動法第 25/II-g 條，這可能構成雇主正當解雇事由（不需給資遣費）。實際處理前請先與當地法務／會計確認。",
     warn_absent3:"⚠ 本月曠職已達 3 個工作日。依土耳其勞動法第 25/II-g 條，一個月內累計 3 個工作日曠職也可能構成正當解雇事由。請與當地法務／會計確認。",
     leave_rule:"病假（有證明）不扣特休、公司照給薪，時數只做累計；第 3 天起公司可再向 SGK 請領 2/3 日薪。特休與事假一律先扣特休剩餘額度，扣完之後超出的時數才進事假累計。沒有醫生證明的缺席不算病假，會被記為曠職且不支薪。",
@@ -1281,8 +1281,8 @@ const I18N = {
     pw_relogin:"For security, please sign out and back in before changing your password.",
     total_paid_days:"Paid days this month",
     wl_workdays:"Work days", wl_office:"In office", wl_lunch:"Lunch allowance", wl_lunch_short:"Lunch",
-    wl_rule:"Only when clocked in before 12:00", wl_not_given:"Not given", wl_late_after:"Arrived after 12:00",
-    wl_late_short:"after 12", wl_late_title:"Arrived after 12:00 — no lunch allowance",
+    wl_rule:"Clocked in before 12:00, or official leave", wl_not_given:"Not given", wl_late_after:"Arrived after 12:00",
+    wl_late_short:"after 12", wl_late_title:"Arrived after 12:00 — no lunch allowance", wl_incl_official:"Incl. official leave",
     warn_absent2:"⚠ Two consecutive working days of absence this month. Under Article 25/II-g of the Turkish Labour Law this may give the employer just cause for termination without severance. Confirm with local legal/accounting before acting.",
     warn_absent3:"⚠ Three working days of absence this month. Under Article 25/II-g of the Turkish Labour Law three working days of absence within one month may also give just cause for termination. Confirm with local legal/accounting.",
     leave_rule:"Sick leave with a doctor's report is paid by the company and does not touch your annual balance — the hours are only tallied. From the 3rd day the company can also claim 2/3 of the daily wage from SGK. Annual and personal leave draw on your remaining annual balance first. An absence without a doctor's report is not sick leave — it is unpaid absenteeism.",
@@ -3274,7 +3274,7 @@ function renderMonthCalendar(){
       <div class="wl-box"><span>${t('wl_workdays')}</span><b>${wl.workdays} ${t('days_unit')}</b>
         <small>${t('wl_office')} ${wl.office} ＋ ${t('st_business')} ${wl.biz}</small></div>
       <div class="wl-box lunch"><span>🍱 ${t('wl_lunch')}</span><b>${wl.lunch} ${t('days_unit')}</b>
-        <small>${t('wl_rule')}${noLunch.length?'<br>'+t('wl_not_given')+'：'+noLunch.join('、'):''}</small></div>
+        <small>${t('wl_rule')}${wl.official?'<br>'+t('wl_incl_official')+' '+wl.official:''}${noLunch.length?'<br>'+t('wl_not_given')+'：'+noLunch.join('、'):''}</small></div>
     </div>`
     + statCard('m_work',cnt.work)
     + statCard('st_business',cnt.biz)
@@ -3461,25 +3461,28 @@ function statusTextFor(id,date){
   if(rec && rec.inMs) return isLate(rec.inMs,id,date)?t('st_late'):t('st_normal');
   return t('st_off');
 }
-/* ---- 午餐津貼：上班卡在 LUNCH_CUTOFF 以前（伊斯坦堡時間）才給；公出／出差、病假、公假、休假當天不給 ----
+/* ---- 午餐津貼：上班卡在 LUNCH_CUTOFF 以前（伊斯坦堡時間）才給；公假整天也給；公出／出差、病假、休假當天不給 ----
    月總表、總覽儀表板、薪資分頁都用這裡，改規則只要改這一處。 */
 const LUNCH_CUTOFF = '12:00';
 const IST_HM = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function istMinOf(ms){ const [h,m]=IST_HM.format(new Date(ms)).split(':').map(Number); return h*60+m; }
 function lunchCutoffMin(){ const [h,m]=LUNCH_CUTOFF.split(':').map(Number); return h*60+m; }
-/* 回傳 'yes'（給午餐）、'late'（有到班但 12 點後才到）、null（那天沒進辦公室） */
+/* 回傳 'yes'（給午餐）、'late'（有到班但 12 點後才到）、null（不給） */
 function lunchStatus(id,date){
-  if(dayStatus(id,date)!=='work') return null;
+  const st=dayStatus(id,date);
+  if(st==='official') return 'yes';   // 公假：計薪，也給午餐
+  if(st!=='work') return null;
   const rec=ATT[`${id}|${date}`];
   if(!rec || !rec.inMs) return null;
   return istMinOf(rec.inMs) < lunchCutoffMin() ? 'yes' : 'late';
 }
 /* 某人某月的上班日與午餐津貼天數。上班日＝有打上班卡的到班日＋公出／出差 */
 function workLunchCount(id,ym){
-  const c={office:0,biz:0,lunch:0,late:0};
+  const c={office:0,biz:0,official:0,lunch:0,late:0};
   monthDates(ym).forEach(date=>{
     const st=dayStatus(id,date);
     if(st==='business'){ c.biz++; return; }
+    if(st==='official'){ c.official++; c.lunch++; return; }
     const ls=lunchStatus(id,date);
     if(ls){ c.office++; if(ls==='yes') c.lunch++; else c.late++; }
   });
@@ -3490,8 +3493,8 @@ function workLunchCount(id,ym){
 /* 這一天公司要不要支薪 */
 function isPaidDay(id,date){
   const st=dayStatus(id,date);
-  if(st==='absent'||st==='gone'||st==='official') return false;   // 公假不計薪
-  if(st==='leave'||st==='sick_doc'||st==='business') return true;
+  if(st==='absent'||st==='gone') return false;
+  if(st==='leave'||st==='sick_doc'||st==='business'||st==='official') return true;   // 公假照付
   const rec=ATT[`${id}|${date}`];
   if(rec && rec.inMs && rec.outMs) return true;
   if(!rec && holidayOf(date)) return true;
