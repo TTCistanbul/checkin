@@ -134,10 +134,10 @@
   .clock-flash{ text-align:center; font-family:var(--mono); font-size:22px; color:var(--navy); margin-top:14px; min-height:26px; font-weight:700; }
 
   /* ---- 打卡（單一按鈕＋今日狀況） ---- */
-  .today{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:16px; }
-  .today div{ background:var(--paper); border-radius:10px; padding:10px 8px; text-align:center; }
-  .today .k{ font-size:12px; color:#5b6b78; font-weight:700; }
-  .today .v{ font-family:var(--mono); font-size:clamp(13px,4vw,18px); font-weight:800; margin-top:2px; color:var(--ink); }
+  .punch-today{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:16px; }
+  .punch-today div{ background:var(--paper); border-radius:10px; padding:10px 8px; text-align:center; }
+  .punch-today .k{ font-size:12px; color:#5b6b78; font-weight:700; }
+  .punch-today .v{ font-family:var(--mono); font-size:clamp(13px,4vw,18px); font-weight:800; margin-top:2px; color:var(--ink); }
   .punch{ width:100%; margin-top:14px; padding:20px 16px; font-size:19px; font-weight:800; border:0; border-radius:14px;
     color:#fff; cursor:pointer; background:var(--navy); box-shadow:0 6px 18px rgba(11,58,122,.22); transition:transform .08s, opacity .2s; }
   .punch.out{ background:#b4532a; box-shadow:0 6px 18px rgba(180,83,42,.22); }
@@ -261,10 +261,10 @@
   /* ---- 日曆式月總表 ---- */
   .cal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:12px; flex-wrap:wrap; }
   .cal-title{ font-size:18px; font-weight:800; color:var(--navy); letter-spacing:0.5px; }
-  .cal-emp-select{ min-width:200px; }
+  .cal-emp-select{ min-width:220px; padding:9px 12px; font:inherit; font-size:15px; color:var(--ink); background:#fff; border:1px solid var(--field-line); border-radius:12px; }
   .cal-nav{ display:flex; gap:6px; }
   .cal-nav button{ width:34px; height:34px; padding:0; border:1px solid var(--line); background:#fff; color:var(--navy); font-size:16px; border-radius:6px; }
-  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); grid-template-rows:auto; grid-auto-rows:minmax(72px,1fr); gap:6px; }
   .cal-dow{ text-align:center; font-size:12px; font-weight:700; color:#5f6b78; padding:6px 0; }
   .cal-dow.sun{ color:var(--bad); } .cal-dow.sat{ color:var(--navy); }
   .cal-cell{
@@ -444,7 +444,7 @@
   .section-title{ color:var(--ink); font-size:15px; }
   .tab{ background:rgba(255,255,255,.55); border:1px solid var(--glass-bd); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#42506a; }
   .tab.active{ background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 6px 18px rgba(29,95,209,.30); }
-  .today div{ background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.9); border-radius:14px; }
+  .punch-today div{ background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.9); border-radius:14px; }
   .punch{ background:var(--grad); border-radius:18px; box-shadow:0 12px 30px rgba(29,95,209,.32); }
   .punch.out{ background:var(--grad-out); box-shadow:0 12px 30px rgba(20,145,155,.30); }
   .btn-primary{ background:var(--grad); border-radius:12px; box-shadow:0 6px 16px rgba(29,95,209,.22); }
@@ -552,7 +552,7 @@
   .dp-day.sel:focus-visible,.tp-opt.sel:focus-visible{ outline-color:#fff; }
   .rc-sort button{ all:unset; cursor:pointer; } .rc-sort button:focus-visible{ outline:3px solid #1d5fd1; outline-offset:2px; }
   @media (max-width:600px){
-    .today div{ padding:10px 3px; }
+    .punch-today div{ padding:10px 3px; }
     table.cards,table.cards tbody{ display:block; }
     table.cards thead,table.cards tr.head{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     table.cards tr.row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:12px 0; border-bottom:1px solid rgba(15,40,80,.16); }
@@ -643,7 +643,7 @@
             <div class="lc-v" id="empLeaveChipVal">—</div>
           </button>
         </div>
-        <div class="today">
+        <div class="punch-today">
           <div><div class="k" data-i18n="th_in">上班</div><div class="v" id="tdIn">—</div></div>
           <div><div class="k" data-i18n="th_out">下班</div><div class="v" id="tdOut">—</div></div>
           <div><div class="k" data-i18n="td_hours">今日工時</div><div class="v" id="tdHrs">—</div></div>
