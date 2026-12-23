@@ -20,9 +20,9 @@ service cloud.firestore {
       return isEmployee()
         && get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.role == 'admin';
     }
-    // 任務追蹤表的超級管理員
+    // 任務追蹤表的超級管理員：email 之外，還必須是打卡系統的主控端
     function isTaskManager() {
-      return signedIn()
+      return isAdmin()
         && request.auth.token.email in ['evatzeng@taitra.org.tw', 'tasha@taitra.org.tw'];
     }
     // 時間戳記（毫秒）必須跟資料庫的時間差不到 3 分鐘：手機改時間打卡會被拒絕
@@ -51,6 +51,7 @@ service cloud.firestore {
       allow create: if isEmployee()
         && request.resource.data.uid == request.auth.uid
         && docId == request.auth.uid + '_' + request.resource.data.date
+        && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.keys().hasOnly(['uid', 'date', 'inMs', 'inVia', 'outMs', 'outVia'])
         && (!('inMs' in request.resource.data) || nearNow(request.resource.data.inMs))
         && (!('outMs' in request.resource.data) || nearNow(request.resource.data.outMs));
@@ -72,7 +73,10 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (isEmployee()
             && request.resource.data.uid == request.auth.uid
-            && request.resource.data.status == 'pending');
+            && request.resource.data.status == 'pending'
+            && request.resource.data.type.matches('[a-z_]{1,40}')
+            && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && request.resource.data.hours is number);
       allow update, delete: if isAdmin();
     }
 
@@ -99,11 +103,26 @@ service cloud.firestore {
     }
 
     // 單據檔案（照片、PDF 切成很多段存）：跟著單據的擁有者
+    // 檔案編號是「單據編號_第幾段」；單據確認（verified）之後，檔案也不能再換或刪
     match /receiptFiles/{fid} {
-      allow read, delete: if isAdmin()
+      function receiptPath() {
+        return /databases/$(database)/documents/receipts/$(fid.split('_')[0]);
+      }
+      // 單據還沒建立（上傳時檔案先寫），或是自己的、還沒確認的單據
+      function receiptOpen() {
+        return !exists(receiptPath())
+          || (get(receiptPath()).data.uid == request.auth.uid
+              && get(receiptPath()).data.status != 'verified');
+      }
+      allow read: if isAdmin()
         || (isEmployee() && resource.data.uid == request.auth.uid);
-      allow create, update: if isAdmin()
-        || (isEmployee() && request.resource.data.uid == request.auth.uid);
+      allow create: if isAdmin()
+        || (isEmployee() && request.resource.data.uid == request.auth.uid && receiptOpen());
+      allow update: if isAdmin()
+        || (isEmployee() && resource.data.uid == request.auth.uid
+            && request.resource.data.uid == request.auth.uid && receiptOpen());
+      allow delete: if isAdmin()
+        || (isEmployee() && resource.data.uid == request.auth.uid && receiptOpen());
     }
 
     // 系統設定（計畫清單、AI 金鑰、買方抬頭）：只有主控端
@@ -134,13 +153,13 @@ service cloud.firestore {
 
     // 薪資表（打卡系統的「💰 薪資」分頁）：只有 Eva，其他主控端（包括 Tasha）也讀不到
     match /payrolls/{month} {
-      allow read, write: if signedIn()
+      allow read, write: if isAdmin()
         && request.auth.token.email == 'evatzeng@taitra.org.tw';
     }
 
     // 一對一面談紀錄：只有 Eva
     match /oneOnOne/{docId} {
-      allow read, write: if signedIn()
+      allow read, write: if isAdmin()
         && request.auth.token.email == 'evatzeng@taitra.org.tw';
     }
   }

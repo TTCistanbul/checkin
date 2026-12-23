@@ -2083,6 +2083,19 @@ function setDbState(txt,cls){
   if(!el) return;
   el.textContent=txt; el.className='db-state '+(cls||'');
 }
+/* ---- 資料庫讀進來的資料先檢查格式 ----
+   只接受預期的日期、假別、數字格式，
+   格式不對的值一律清成空白。 */
+const SAFE_ID=/^[\w-]{1,200}$/, SAFE_DATE=/^\d{4}-\d{2}-\d{2}$/, SAFE_WORD=/^\w{1,40}$/;
+const cleanStr=(v,re)=> typeof v==='string' && re.test(v) ? v : '';
+const cleanNum=v=> v==null||v==='' ? null : (Number.isFinite(Number(v)) ? Number(v) : null);
+function cleanRequest(id,r){
+  return { ...r, reqId:id, empId:r.uid, date:cleanStr(r.date,SAFE_DATE), type:cleanStr(r.type,SAFE_WORD), status:cleanStr(r.status,SAFE_WORD),
+    startMin:cleanNum(r.startMin), endMin:cleanNum(r.endMin), hours:cleanNum(r.hours)||0, note:r.note==null?'':String(r.note) };
+}
+function cleanReceipt(id,r){
+  return { ...r, id, date:cleanStr(r.date,SAFE_DATE), claimMonth:cleanStr(r.claimMonth,/^\d{4}-\d{2}$/), currency:cleanStr(r.currency,SAFE_WORD) };
+}
 function startListeners(){
   stopListeners();
   setDbState(t('db_loading'),'');
@@ -2102,9 +2115,9 @@ function startListeners(){
     Object.keys(ATT).forEach(k=>delete ATT[k]);
     [LEAVE_MARKS,BIZ_MARKS,SICK_MARKS,OFFICIAL_MARKS,ABSENT_MARKS,ATT_FROM_REQ].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
     qs.forEach(d=>{
-      const r=d.data(); if(!r||!r.uid||!r.date) return;
+      const r=d.data(); if(!r||!SAFE_ID.test(r.uid)||!SAFE_DATE.test(r.date)) return;
       const key=`${r.uid}|${r.date}`;
-      if(r.inMs!=null||r.outMs!=null) ATT[key]={ inMs:r.inMs??null, outMs:r.outMs??null, inVia:r.inVia||'', outVia:r.outVia||'' };
+      if(r.inMs!=null||r.outMs!=null) ATT[key]={ inMs:cleanNum(r.inMs), outMs:cleanNum(r.outMs), inVia:r.inVia||'', outVia:r.outVia||'' };
       if(r.status==='leave')     LEAVE_MARKS[key]=true;
       if(r.status==='business')  BIZ_MARKS[key]=true;
       if(r.status==='sick_doc')  SICK_MARKS[key]='doc';
@@ -2117,7 +2130,7 @@ function startListeners(){
 
   UNSUBS.push(reqQ.onSnapshot(qs=>{
     LEAVE_REQUESTS.length=0;
-    qs.forEach(d=>{ const r=d.data(); LEAVE_REQUESTS.push({ reqId:d.id, empId:r.uid, ...r }); });
+    qs.forEach(d=>{ const r=d.data(); if(SAFE_ID.test(d.id) && SAFE_ID.test(r.uid)) LEAVE_REQUESTS.push(cleanRequest(d.id,r)); });
     setDbState(t('db_ok'),'ok'); renderAll();
   }, err=>{ console.error('[requests]',err); setDbState(t('db_error'),'bad'); }));
 
@@ -2979,7 +2992,7 @@ function renderAllRequests(){
       <td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td>
       <td class="mono">${r.hours}</td>
       <td>${reqStatusPill(r.status)}</td>
-      <td>${r.note||''}</td>
+      <td>${rcEsc(r.note)}</td>
       <td style="white-space:nowrap">${actionsAll}</td>
     </tr>`;
   }).join('');
@@ -4389,7 +4402,7 @@ function rcStart(){
   rcInitForm();
   const q = rcIsAdmin() ? DB.collection('receipts') : DB.collection('receipts').where('uid','==',CURRENT.id);
   UNSUBS.push(q.onSnapshot(qs=>{
-    const list=[]; qs.forEach(d=>list.push({ id:d.id, ...d.data() }));
+    const list=[]; qs.forEach(d=>{ if(SAFE_ID.test(d.id)) list.push(cleanReceipt(d.id,d.data())); });
     list.sort((a,b)=> (b.date||'').localeCompare(a.date||'') || ((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
     RECEIPTS=list;
     if(!RC_EDITING) safe(renderReceipts,'receipts');
@@ -4820,12 +4833,15 @@ function renderReceipts(){
 
 /* ---- 單筆操作 ---- */
 function rcFind(id){ return RECEIPTS.find(r=>r.id===id); }
+/* 只有照片和 PDF 會直接打開；其他類型一律當成一般檔案下載 */
+const RC_SAFE_MIME=/^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/;
+function rcSafeMime(m){ m=String(m||'').trim().toLowerCase(); return RC_SAFE_MIME.test(m) ? m : 'application/octet-stream'; }
 async function rcLoadBlob(r){
   const snaps=await Promise.all(Array.from({length:r.chunks||1},(_,i)=>DB.collection('receiptFiles').doc(`${r.id}_${i}`).get()));
   const data=snaps.map(s=>s.exists?s.data().data:'').join('');
   if(!data) throw new Error('empty');
   const [head,b64]=data.split(',');
-  const mime=(head.match(/data:([^;]+)/)||[])[1]||r.mime||'application/octet-stream';
+  const mime=rcSafeMime((head.match(/data:([^;]+)/)||[])[1]||r.mime);
   const bin=atob(b64); const arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type:mime});
@@ -4841,7 +4857,7 @@ async function rcLoadItemBlob(r){
   const data=snaps.map(s=>s.exists?s.data().data:'').join('');
   if(!data) throw new Error('empty');
   const [head,b64]=data.split(',');
-  const mime=(head.match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  const mime=rcSafeMime((head.match(/data:([^;]+)/)||[])[1]||'image/jpeg');
   const bin=atob(b64); const arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type:mime});
