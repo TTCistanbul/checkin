@@ -11,11 +11,11 @@
     --line:#d8dee6;
     --navy:#0b3a7a;          /* LOGO 深藍 */
     --navy-soft:#e7edf5;
-    --good:#2e8b57;
+    --good:#216b42;
     --good-bg:#e4f4ea;
-    --bad:#c0392b;
-    --warn:#b8860b;
-    --leave:#7a5cc0;         /* 休假紫 */
+    --bad:#b03024;
+    --warn:#7d5b00;
+    --leave:#6a4bb3;         /* 休假紫 */
     --leave-bg:#efeafa;
     --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
   }
@@ -59,7 +59,7 @@
   .topbar-right{ display:flex; align-items:center; gap:12px; }
   .clock{ font-family:var(--mono); font-size:13px; color:#5b6b78; }
   .lang-toggle,.role-badge{
-    font-size:11px; border:1px solid var(--line); border-radius:20px;
+    font-size:12px; border:1px solid var(--line); border-radius:20px;
     padding:4px 11px; background:#fff; font-weight:700; cursor:pointer; width:auto;
   }
   .role-badge{ cursor:default; background:var(--navy); color:#fff; border-color:var(--navy); }
@@ -75,7 +75,7 @@
     padding:24px; margin-bottom:16px; box-shadow:0 1px 3px rgba(20,40,70,0.04);
   }
   .section-title{ font-size:14px; font-weight:800; letter-spacing:0.4px; margin:0 0 16px; color:var(--navy); }
-  .hint{ font-size:12px; color:#8a94a0; margin-top:8px; line-height:1.6; }
+  .hint{ font-size:12px; color:#5f6b78; margin-top:8px; line-height:1.6; }
   .divider{ height:1px; background:var(--line); margin:18px 0; }
 
   .field{ margin-bottom:14px; }
@@ -84,7 +84,6 @@
     width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:6px;
     font-size:15px; background:#fdfefe; font-family:inherit;
   }
-  .field input:focus,.field select:focus{ outline:none; border-color:var(--navy); }
 
   button{ padding:12px; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:700; }
   .btn-primary{ width:100%; background:var(--navy); color:#fff; }
@@ -125,7 +124,7 @@
   .ident-meta{ font-size:12px; color:#5b6b78; font-family:var(--mono); }
   .leave-chip{ margin-left:auto; border:1px solid var(--line); background:#f4f8fb; border-radius:10px; padding:8px 12px; text-align:right; cursor:pointer; font:inherit; }
   .leave-chip:hover{ background:#e9f1f7; }
-  .leave-chip .lc-k{ font-size:11px; color:#5b6b78; }
+  .leave-chip .lc-k{ font-size:12px; color:#5b6b78; }
   .leave-chip .lc-v{ font-size:18px; font-weight:800; font-family:var(--mono); color:var(--navy); }
   .leave-chip .lc-v.low{ color:var(--bad); }
 
@@ -137,14 +136,14 @@
   /* ---- 打卡（單一按鈕＋今日狀況） ---- */
   .today{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:16px; }
   .today div{ background:var(--paper); border-radius:10px; padding:10px 8px; text-align:center; }
-  .today .k{ font-size:11px; color:#5b6b78; font-weight:700; }
+  .today .k{ font-size:12px; color:#5b6b78; font-weight:700; }
   .today .v{ font-family:var(--mono); font-size:clamp(13px,4vw,18px); font-weight:800; margin-top:2px; color:var(--ink); }
   .punch{ width:100%; margin-top:14px; padding:20px 16px; font-size:19px; font-weight:800; border:0; border-radius:14px;
     color:#fff; cursor:pointer; background:var(--navy); box-shadow:0 6px 18px rgba(11,58,122,.22); transition:transform .08s, opacity .2s; }
   .punch.out{ background:#b4532a; box-shadow:0 6px 18px rgba(180,83,42,.22); }
   .punch:active{ transform:scale(.985); }
   .punch:disabled{ opacity:.55; cursor:default; }
-  .punch small{ display:block; font-size:12px; font-weight:600; opacity:.85; margin-top:4px; }
+  .punch small{ display:block; font-size:12px; font-weight:600; margin-top:4px; }
   .clock-flash{ font-size:15px !important; min-height:20px; }
   .clock-flash.ok{ color:var(--good); } .clock-flash.err{ color:var(--bad); }
   details.acct{ margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
@@ -186,7 +185,7 @@
   .tbl-scroll{ overflow-x:auto; }
   td.mono,th.mono{ font-family:var(--mono); }
 
-  .pill{ display:inline-block; padding:2px 9px; border-radius:12px; font-size:11px; font-weight:700; }
+  .pill{ display:inline-block; padding:2px 9px; border-radius:12px; font-size:12px; font-weight:700; }
   .pill.ok{ background:var(--good-bg); color:var(--good); }
   .pill.late{ background:#fbe6e2; color:var(--bad); }
   .pill.leave{ background:var(--leave-bg); color:var(--leave); }
@@ -208,27 +207,27 @@
   .emp-row .avatar svg{ width:24px; height:24px; }
   .emp-info{ flex:1; }
   .emp-info .n{ font-size:14px; font-weight:700; }
-  .emp-info .e{ font-size:11px; color:#8a94a0; font-family:var(--mono); }
+  .emp-info .e{ font-size:12px; color:#5f6b78; font-family:var(--mono); }
   .subcard{ background:#f7f9fc; border:1px solid var(--line); border-radius:6px; padding:16px; margin:8px 0 4px; }
 
   .tabbar{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
   .quota-cards{ display:flex; gap:12px; flex-wrap:wrap; }
   .quota-card{ flex:1; min-width:140px; border:1px solid var(--line); border-radius:8px; padding:14px; text-align:center; background:#fff; }
   .quota-card .qt{ font-size:12px; color:#5b6b78; margin-bottom:2px; }
-  .quota-card .qtag{ font-size:10px; font-weight:700; letter-spacing:0.3px; margin-bottom:6px; display:inline-block;
+  .quota-card .qtag{ font-size:12px; font-weight:700; letter-spacing:0.3px; margin-bottom:6px; display:inline-block;
                      padding:2px 8px; border-radius:10px; background:var(--navy-soft); color:var(--navy); }
   .quota-card .qtag.acc{ background:#fdf3e2; color:var(--warn); }
   .quota-card .qv{ font-size:20px; font-weight:800; font-family:var(--mono); color:var(--navy); }
   .quota-card .qv.low{ color:var(--bad); }
-  .quota-card .qsub{ font-size:11px; color:#8a94a0; margin-top:3px; }
+  .quota-card .qsub{ font-size:12px; color:#5f6b78; margin-top:3px; }
   .calc-hint{ font-size:13px; color:var(--navy); font-weight:700; font-family:var(--mono); padding:8px 0; }
-  .pill.pending{ background:#fdf3e2; color:#b8860b; }
+  .pill.pending{ background:#fdf3e2; color:#7d5b00; }
   .pill.approved{ background:var(--good-bg); color:var(--good); }
   .pill.rejected{ background:#f2e7e5; color:var(--bad); }
-  .pill.sick{ background:#fdeede; color:#c07a1a; }
+  .pill.sick{ background:#fdeede; color:#8a5200; }
   .cal-cell.sick{ background:#fdeede; border-color:#f0d3aa; }
-  .cal-cell.sick .cal-hrs{ color:#c07a1a; font-size:11px; }
-  .cal-badge.sick{ background:#c07a1a; }
+  .cal-cell.sick .cal-hrs{ color:#8a5200; font-size:11px; }
+  .cal-badge.sick{ background:#8a5200; }
   .pill.official{ background:#e0f4f3; color:#0f7f7a; }
   .cal-cell.official{ background:#e0f4f3; border-color:#a9dcd9; }
   .cal-cell.official .cal-hrs{ color:#0f7f7a; font-size:11px; }
@@ -242,19 +241,19 @@
   .cal-cell.holiday .cal-hrs{ color:#5b3fa8; font-size:10px; font-weight:700; }
   .cal-badge.holiday{ background:#5b3fa8; }
   .tab-badge{ display:inline-block; min-width:18px; margin-left:6px; padding:1px 6px; border-radius:9px;
-              background:var(--bad); color:#fff; font-size:11px; font-weight:800; line-height:16px; text-align:center; }
-  .db-state{ font-size:11px; color:#5b6b78; padding:3px 9px; border-radius:10px; background:#eef1f5; white-space:nowrap; }
+              background:var(--bad); color:#fff; font-size:12px; font-weight:800; line-height:16px; text-align:center; }
+  .db-state{ font-size:12px; color:#5b6b78; padding:3px 9px; border-radius:10px; background:#eef1f5; white-space:nowrap; }
   .db-state.ok{ background:var(--good-bg); color:var(--good); }
   .db-state.bad{ background:#fbe6e2; color:var(--bad); }
   .warn-box{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:12px; line-height:1.7;
              background:#fbe6e2; border:1px solid #f0c8c0; color:#8f1d10; }
   .warn-box.soft{ background:#fdf3e2; border-color:#e8d29a; color:var(--warn); }
-  .type-annual{ color:var(--leave); } .type-sick{ color:#c07a1a; } .type-personal{ color:#1665c0; }
-  .type-official{ color:#0f7f7a; } .type-sick_doc{ color:#c07a1a; } .type-absent{ color:#8f1d10; }
+  .type-annual{ color:var(--leave); } .type-sick{ color:#8a5200; } .type-personal{ color:#1665c0; }
+  .type-official{ color:#0f7f7a; } .type-sick_doc{ color:#8a5200; } .type-absent{ color:#8f1d10; }
   .tab{ padding:8px 16px; border-radius:20px; font-size:13px; font-weight:700; cursor:pointer; background:#fff; border:1px solid var(--line); color:#5b6b78; width:auto; }
   .tab.active{ background:var(--navy); color:#fff; border-color:var(--navy); }
 
-  .mark-btns button{ width:auto; padding:4px 10px; font-size:11px; margin-right:4px; }
+  .mark-btns button{ width:auto; padding:4px 10px; font-size:12px; margin-right:4px; }
   .row-click{ cursor:pointer; }
   .row-click:hover td{ background:#f3f7fd; }
   .back-link{ font-size:13px; color:var(--navy); cursor:pointer; font-weight:700; display:inline-block; margin-bottom:12px; }
@@ -266,7 +265,7 @@
   .cal-nav{ display:flex; gap:6px; }
   .cal-nav button{ width:34px; height:34px; padding:0; border:1px solid var(--line); background:#fff; color:var(--navy); font-size:16px; border-radius:6px; }
   .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-  .cal-dow{ text-align:center; font-size:12px; font-weight:700; color:#8a94a0; padding:6px 0; }
+  .cal-dow{ text-align:center; font-size:12px; font-weight:700; color:#5f6b78; padding:6px 0; }
   .cal-dow.sun{ color:var(--bad); } .cal-dow.sat{ color:var(--navy); }
   .cal-cell{
     min-height:64px; border:1px solid var(--line); border-radius:8px; padding:6px 8px;
@@ -300,7 +299,7 @@
   .ov-table th.emp-col{ z-index:4; }
   .ov-table td.ov-work{ background:var(--good-bg); color:var(--good); font-weight:800; }
   .ov-table td.ov-leave{ background:var(--leave-bg); color:var(--leave); font-weight:800; }
-  .ov-table td.ov-sick{ background:#fdeede; color:#c07a1a; font-weight:800; }
+  .ov-table td.ov-sick{ background:#fdeede; color:#8a5200; font-weight:800; }
   .ov-table td.ov-official{ background:#e0f4f3; color:#0f7f7a; font-weight:800; }
   .ov-table td.ov-absent{ background:#fbe0da; color:#8f1d10; font-weight:800; }
   .ov-table td.ov-biz{ background:#e2eefb; color:#1665c0; font-weight:800; }
@@ -317,8 +316,7 @@
     font-size:15px; background:#fdfefe; font-family:inherit; text-align:left; color:var(--ink);
     cursor:pointer; display:flex; align-items:center; justify-content:space-between;
   }
-  .dp-btn:focus,.tp-btn:focus{ outline:none; border-color:var(--navy); }
-  .dp-btn .ic,.tp-btn .ic{ color:#8a94a0; font-size:13px; }
+  .dp-btn .ic,.tp-btn .ic{ color:#5f6b78; font-size:13px; }
   .dp-pop,.tp-pop{
     position:absolute; top:calc(100% + 6px); left:0; z-index:40; background:#fff;
     border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 24px rgba(20,40,70,0.14);
@@ -330,7 +328,7 @@
   .dp-head .t{ font-size:13px; font-weight:800; color:var(--navy); }
   .dp-head button{ width:26px; height:26px; padding:0; border:1px solid var(--line); background:#fff; color:var(--navy); border-radius:5px; font-size:14px; }
   .dp-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
-  .dp-dow{ text-align:center; font-size:11px; color:#8a94a0; padding:4px 0; font-weight:700; }
+  .dp-dow{ text-align:center; font-size:12px; color:#5f6b78; padding:4px 0; font-weight:700; }
   .dp-day{ text-align:center; font-size:12px; padding:7px 0; border-radius:5px; cursor:pointer; color:var(--ink); }
   .dp-day:hover{ background:var(--navy-soft); }
   .dp-day.empty{ cursor:default; }
@@ -342,7 +340,7 @@
   .tp-done{ margin-top:8px; }
   .tp-done button{ width:100%; padding:8px; font-size:12px; background:var(--navy); color:#fff; }
   .tp-col{ flex:1; }
-  .tp-label{ font-size:11px; color:#8a94a0; text-align:center; margin-bottom:4px; font-weight:700; }
+  .tp-label{ font-size:12px; color:#5f6b78; text-align:center; margin-bottom:4px; font-weight:700; }
   .tp-list{ max-height:160px; overflow-y:auto; border:1px solid var(--line); border-radius:6px; }
   .tp-opt{ padding:7px 0; text-align:center; font-size:13px; font-family:var(--mono); cursor:pointer; color:var(--ink); }
   .tp-opt:hover{ background:var(--navy-soft); }
@@ -355,7 +353,7 @@
   .rc-file-input{ position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
   .rc-previews{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
   .rc-thumb{ position:relative; width:72px; height:72px; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#f6f8fb;
-             display:flex; align-items:center; justify-content:center; font-size:10px; text-align:center; padding:2px; word-break:break-all; color:#5b6b78; }
+             display:flex; align-items:center; justify-content:center; font-size:12px; text-align:center; padding:2px; word-break:break-all; color:#5b6b78; }
   .rc-thumb img{ width:100%; height:100%; object-fit:cover; }
   .rc-thumb button{ position:absolute; top:2px; right:2px; width:20px; height:20px; padding:0; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:12px; line-height:20px; }
   .rc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
@@ -373,7 +371,7 @@
   .rc-sum{ font-size:13px; color:#5b6b78; margin:6px 0 12px; }
   .rc-sum b{ color:var(--ink); }
   tr.rc-incomplete td{ background:#fffaf0; }
-  .rc-ai{ display:inline-block; margin-left:4px; padding:0 5px; border-radius:8px; font-size:10px; font-weight:800;
+  .rc-ai{ display:inline-block; margin-left:4px; padding:0 5px; border-radius:8px; font-size:12px; font-weight:800;
           background:#e8e2fb; color:#5b3fa8; vertical-align:middle; }
   .rc-aibar{ font-size:12px; color:#5b6b78; background:#f6f3fd; border:1px solid #e3dcf7; border-radius:6px;
              padding:7px 10px; margin:0 0 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
@@ -381,7 +379,7 @@
   .rc-acct-sel{ width:100%; min-width:150px; padding:5px 6px; border:1px solid var(--line); border-radius:4px; font-size:12px; font-family:inherit; background:#fff; }
   .pill.rc-buyer-bad{ background:#fbe0da; color:var(--bad); }
   .pill.rc-buyer-none{ background:#eef1f5; color:#5b6b78; }
-  .rc-buyer-name{ font-size:11px; color:var(--bad); margin-top:3px; max-width:180px; line-height:1.3; }
+  .rc-buyer-name{ font-size:12px; color:var(--bad); margin-top:3px; max-width:180px; line-height:1.3; }
   .rc-projmgr{ border:1px solid var(--line); border-radius:6px; margin:0 0 12px; background:#fff; }
   .rc-projmgr summary{ cursor:pointer; padding:8px 12px; font-size:13px; font-weight:700; color:var(--navy); }
   .rc-projmgr[open] summary{ border-bottom:1px solid var(--line); }
@@ -392,8 +390,8 @@
   .rc-pm-table input{ width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:4px; font-size:13px; font-family:inherit; }
   .rc-pm-table tr.rc-pm-new td{ border-top:1px dashed var(--line); padding-top:8px; }
   .rc-pm-count{ color:#5b6b78; white-space:nowrap; font-size:12px; }
-  .rc-claim{ font-size:11px; color:#1665c0; margin-top:2px; }
-  .rc-claim-lbl{ display:block; font-size:11px; color:#5b6b78; margin-top:4px; }
+  .rc-claim{ font-size:12px; color:#1665c0; margin-top:2px; }
+  .rc-claim-lbl{ display:block; font-size:12px; color:#5b6b78; margin-top:4px; }
   .rc-claim-lbl input{ margin-top:2px; }
   .pv-controls .field{ min-width:120px; }
   .pv-check{ display:flex; align-items:flex-end; }
@@ -412,7 +410,7 @@
   .pv-table td.pv-sel{ background:#dfe8f5; outline:2px solid var(--navy); outline-offset:-2px; }
   .pv-table .pv-tot{ background:#f3f6fa; font-weight:800; }
   .pv-table tfoot th, .pv-table tfoot td{ border-top:2px solid #cfd8e3; }
-  .pv-n{ display:block; font-size:10px; color:#8a94a0; font-family:inherit; }
+  .pv-n{ display:block; font-size:10px; color:#5f6b78; font-family:inherit; }
   #pvDrill{ margin-top:12px; }
   .pv-drill{ border:1px solid var(--line); border-radius:6px; padding:10px 12px; background:#fff; }
   .pv-drill-h{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:8px; }
@@ -420,7 +418,7 @@
   .rc-elsewhere{ font-size:12px; background:#fff8e6; border:1px solid #f0d899; color:#7a5c00; border-radius:6px;
                  padding:8px 10px; margin:-4px 0 12px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .rc-acct-sel.empty{ border-color:#e6c65a; background:#fffaf0; }
-  .rc-up{ font-size:10px; color:#8a94a0; background:#eef1f4; border-radius:4px; padding:1px 4px; margin-left:2px; cursor:help; }
+  .rc-up{ font-size:12px; color:#5f6b78; background:#eef1f4; border-radius:4px; padding:1px 4px; margin-left:2px; cursor:help; }
   th.rc-sort{ cursor:pointer; user-select:none; white-space:nowrap; }
   th.rc-sort:hover{ color:var(--navy); text-decoration:underline; }
   .pill.rc-ocr{ background:#e8e2fb; color:#5b3fa8; margin-left:4px; }
@@ -428,8 +426,8 @@
   .rc-edit input,.rc-edit select{ width:100%; padding:6px; border:1px solid var(--line); border-radius:4px; font-size:13px; min-width:70px; font-family:inherit; }
   /* ===== 主題：玻璃質感（藍＋青綠，無紫、無大紅） ===== */
   :root{ --paper:#eef4fb; --line:rgba(15,40,80,.10); --navy:#0b3a7a; --navy-soft:rgba(11,58,122,.07); --ink:#0f1f36;
-    --grad:linear-gradient(135deg,#0b3a7a 0%,#1d5fd1 60%,#2b86e8 100%);
-    --grad-out:linear-gradient(135deg,#0d6b74 0%,#14919b 60%,#1fb3b0 100%);
+    --grad:linear-gradient(135deg,#0b3a7a 0%,#1d5fd1 60%,#2474d4 100%);
+    --grad-out:linear-gradient(135deg,#0d6b74 0%,#117a83 100%);
     --glass:rgba(255,255,255,.62); --glass-bd:rgba(255,255,255,.78); --glass-sh:0 10px 40px rgba(11,58,122,.10); }
   body{ background:
       radial-gradient(1100px 600px at 0% -10%,#cfe0fb 0%,transparent 60%),
@@ -512,7 +510,7 @@
   .wl-box small{ font-size:12px; color:#5b6b78; line-height:1.45; display:block; }
   .wl-box.lunch{ border-color:var(--good); background:var(--good-bg); color:var(--good); }
   .cal-lunch{ display:block; font-size:13px; line-height:1.1; margin-top:1px; }
-  .cal-lunch.late{ font-size:10px; color:#8a94a0; text-decoration:line-through; }
+  .cal-lunch.late{ font-size:10px; color:#5f6b78; text-decoration:line-through; }
   .ov-table th.ov-sum, .ov-table td.ov-sum{ background:var(--navy-soft); color:var(--navy); font-weight:800; min-width:46px; }
   .ov-table th.ov-sum.lunch, .ov-table td.ov-sum.lunch{ background:var(--good-bg); color:var(--good); }
   /* ===== 我還沒完成的事（mytasks.js） ===== */
@@ -531,7 +529,7 @@
   .mt-item:last-child{ border-bottom:0; }
   .mt-top{ display:flex; align-items:center; gap:8px; font-size:12px; }
   .mt-stars{ color:#e0a100; letter-spacing:1px; } .mt-stars span{ color:#d3d9e0; }
-  .mt-st{ font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; background:var(--navy-soft); color:var(--navy); }
+  .mt-st{ font-size:12px; font-weight:700; padding:1px 7px; border-radius:6px; background:var(--navy-soft); color:var(--navy); }
   .mt-st.mt-pending{ background:var(--leave-bg); color:var(--leave); }
   .mt-st.mt-notstarted{ background:#eef1f5; color:#5b6b78; }
   .mt-title{ font-weight:700; font-size:15px; margin-top:2px; }
@@ -541,6 +539,39 @@
   @keyframes mtFlash{ 0%{ box-shadow:0 0 0 0 rgba(11,58,122,.55); } 100%{ box-shadow:0 0 0 14px rgba(11,58,122,0); } }
   .mt-flash{ animation:mtFlash 1s ease-out 2; }
   @media (prefers-reduced-motion:reduce){ .mt-flash{ animation:none; outline:3px solid var(--navy); } }
+  /* ===== 看得清楚、用得順手（對比、鍵盤焦點、手機卡片） ===== */
+  :root{ --field-line:#7f8b99; }
+  .field input,.field select,.field textarea,.dp-btn,.tp-btn,.rc-acct-sel,.rc-edit input,.rc-edit select,.rc-pm-table input,
+  .pr input:not([type=checkbox]),.pr select,.preview-sel{ border-color:var(--field-line); }
+  :focus-visible,.rc-btn:focus-within{ outline:3px solid #1d5fd1; outline-offset:2px; }
+  .dp-btn,.tp-btn{ border-radius:12px; }
+  .card:has(.dp-pop.open,.tp-pop.open){ position:relative; z-index:5; }
+  .dp-day,.tp-opt{ width:100%; border:0; background:transparent; font-weight:400; }
+  .tp-opt{ display:block; border-radius:0; }
+  .dp-day:focus-visible,.tp-opt:focus-visible{ outline-offset:-3px; }
+  .dp-day.sel:focus-visible,.tp-opt.sel:focus-visible{ outline-color:#fff; }
+  .rc-sort button{ all:unset; cursor:pointer; } .rc-sort button:focus-visible{ outline:3px solid #1d5fd1; outline-offset:2px; }
+  @media (max-width:600px){
+    .today div{ padding:10px 3px; }
+    table.cards,table.cards tbody{ display:block; }
+    table.cards thead,table.cards tr.head{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    table.cards tr.row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:12px 0; border-bottom:1px solid rgba(15,40,80,.16); }
+    table.cards tr.row:last-child{ border-bottom:0; }
+    table.cards tr.row td{ display:block; padding:0; border:0; white-space:normal; font-size:14px; }
+    table.cards td:empty{ display:none !important; }
+    table.cards td.c-main{ font-weight:700; }
+    table.cards td.c-st{ order:1; margin-left:auto; text-align:right; }
+    table.cards tr.row::after{ content:""; order:2; flex-basis:100%; height:0; }
+    table.cards td.c-sub{ order:3; font-size:13px; }
+    table.cards td.c-sub[data-l]::before{ content:attr(data-l) " "; color:#5b6b78; font-family:inherit; }
+    table.cards td.c-sub[data-u]::after{ content:" " attr(data-u); }
+    table.cards td.c-full{ order:4; flex-basis:100%; font-size:13px; color:#42506a; overflow-wrap:anywhere; }
+    table.cards td.c-full .rc-actions{ gap:8px; }
+    table.cards td.c-full .btn-mini{ min-height:40px; padding:8px 16px; font-size:13px; }
+    table.cards thead.sort{ position:static; display:block; width:auto; height:auto; clip-path:none; }
+    table.cards thead.sort tr{ display:block; } table.cards thead.sort th:not(.rc-sort){ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    table.cards thead.sort th.rc-sort{ display:block; background:none; padding:4px 0; }
+  }
 </style>
 </head>
 <body>
@@ -556,15 +587,15 @@
       </div>
       <div class="ip-banner" id="ipBanner">…</div>
       <div class="field">
-        <label data-i18n="login_user">公司 Email</label>
+        <label for="loginId" data-i18n="login_user">公司 Email</label>
         <input type="email" id="loginId" placeholder="name@company.com" autocomplete="username" autocapitalize="none">
       </div>
       <div class="field">
-        <label data-i18n="login_pw_email">密碼</label>
+        <label for="loginPw" data-i18n="login_pw_email">密碼</label>
         <input type="password" id="loginPw" placeholder="" autocomplete="current-password" autocapitalize="none">
       </div>
       <button class="btn-primary" id="loginBtn" data-i18n="login_btn">登入</button>
-      <div class="msg err" id="loginMsg"></div>
+      <div class="msg err" id="loginMsg" role="alert"></div>
       <div style="text-align:right;margin-top:2px;">
         <a href="#" id="forgotPwLink" style="font-size:12px;color:#5b6b78;text-decoration:underline;" data-i18n="forgot_pw">忘記密碼？</a>
       </div>
@@ -580,7 +611,7 @@
         <span class="clock" id="liveClock">--:--:--</span>
         <span class="db-state" id="dbState"></span>
         <span class="role-badge" id="roleBadge">—</span>
-        <select class="preview-sel" id="previewSel" style="display:none" title="以員工身分預覽"></select>
+        <select class="preview-sel" id="previewSel" aria-label="以員工身分預覽" style="display:none" title="以員工身分預覽"></select>
         <button class="lang-toggle" id="langToggle">EN</button>
         <button class="btn-ghost" id="logoutBtn" data-i18n="logout">登出</button>
       </div>
@@ -618,19 +649,19 @@
           <div><div class="k" data-i18n="td_hours">今日工時</div><div class="v" id="tdHrs">—</div></div>
         </div>
         <button class="punch" id="btnPunch"><span id="punchLbl">上班打卡</span><small id="punchSub"></small></button>
-        <div class="clock-flash" id="clockFlash"></div>
+        <div class="clock-flash" id="clockFlash" role="status"></div>
         <details class="acct">
           <summary data-i18n="acct_settings">帳號設定（更改密碼）</summary>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;">
             <div class="field" style="flex:1;min-width:180px;margin:0;">
-              <label data-i18n="new_pw">新密碼（至少 6 碼）</label>
+              <label for="newPw" data-i18n="new_pw">新密碼（至少 6 碼）</label>
               <input type="password" id="newPw" autocomplete="new-password">
             </div>
             <button class="btn-mini" id="changePwBtn" style="padding:10px 16px" data-i18n="save">儲存</button>
           </div>
-          <div class="msg" id="pwMsg"></div>
+          <div class="msg" id="pwMsg" role="status"></div>
         </details>
-        <p class="hint" data-i18n="emp_rule">第一次按是上班，之後按是下班（以最後一次為準）。手機時間要正確，差超過 5 分鐘會被擋下。</p>
+        <p class="hint" data-i18n="emp_rule">第一次按是上班，之後按是下班（以最後一次為準）。時間由打卡伺服器記錄，不受手機時間影響。</p>
       </div>
       <!-- 打完卡就看到自己還有什麼事沒做（資料來自任務追蹤表；mytasks.js） -->
       <div class="card mt-card" id="myTasksCard" style="display:none"></div>
@@ -639,14 +670,14 @@
         <p class="section-title" data-i18n="my_log">我的考勤紀錄</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;">
           <div class="field" style="max-width:170px;margin:0;">
-            <label data-i18n="export_month">下載月份</label>
+            <label for="empYm" data-i18n="export_month">下載月份</label>
             <input type="month" id="empYm">
           </div>
           <button class="btn-mini" style="padding:10px 14px" id="empPdfBtn" data-i18n="export_mine">下載我的紀錄 PDF</button>
         </div>
 
         <div class="tbl-scroll">
-          <table id="empLogTable"></table>
+          <table id="empLogTable" class="cards" role="table"></table>
         </div>
       </div>
       </div>
@@ -659,7 +690,7 @@
         <div class="card">
           <p class="section-title" data-i18n="apply_leave">申請請假</p>
           <div class="leave-form">
-            <div class="field"><label data-i18n="leave_type">請假類別</label>
+            <div class="field"><label for="reqType" data-i18n="leave_type">請假類別</label>
               <select id="reqType"></select>
             </div>
             <div class="seg" id="reqMode"><button type="button" data-m="hours" class="on" data-i18n="mode_hours">幾小時</button><button type="button" data-m="day" data-i18n="mode_day">整天</button><button type="button" data-m="multi" data-i18n="mode_multi">連續多天</button></div>
@@ -694,15 +725,15 @@
               </div>
             </div>
             <div class="calc-hint" id="reqCalc">—</div>
-            <div class="calc-hint" id="reqSkipHint" style="font-weight:400;color:#8a94a0;font-size:12px;"></div>
-            <div class="field"><label data-i18n="note_opt">備註（選填）</label><input type="text" id="reqNote" placeholder=""></div>
+            <div class="calc-hint" id="reqSkipHint" style="font-weight:400;color:#5f6b78;font-size:12px;"></div>
+            <div class="field"><label for="reqNote" data-i18n="note_opt">備註（選填）</label><input type="text" id="reqNote" placeholder=""></div>
             <button class="btn-primary" id="submitReqBtn" data-i18n="submit_request">送出申請</button>
-            <div class="msg" id="reqMsg"></div>
+            <div class="msg" id="reqMsg" role="status"></div>
           </div>
         </div>
         <div class="card">
           <p class="section-title" data-i18n="my_requests">我的假單</p>
-          <div class="tbl-scroll"><table id="myReqTable"></table></div>
+          <div class="tbl-scroll"><table id="myReqTable" class="cards" role="table"></table></div>
         </div>
       </div>
 
@@ -714,7 +745,7 @@
         </div>
         <div class="card">
           <p class="section-title" data-i18n="rc_my_title">我的收據</p>
-          <div class="tbl-scroll"><table id="rcTableEmp"></table></div>
+          <div class="tbl-scroll"><table id="rcTableEmp" class="cards" role="table"></table></div>
         </div>
       </div>
     </div>
@@ -746,13 +777,13 @@
             </div>
           </div>
         </div>
-        <div class="tbl-scroll"><table class="ov-table" id="ovTable"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table class="ov-table" id="ovTable"></table></div>
         <div class="legend" style="margin-top:14px;">
           <span><i class="dot green"></i><span data-i18n="lg_green">出勤完整（有上、下班紀錄）</span></span>
           <span><i class="dot red"></i><span data-i18n="lg_red">缺打卡（紅字）</span></span>
           <span><i class="dot leave"></i><span data-i18n="lg_leave">休假（主控端標記）</span></span>
           <span><i class="dot" style="background:#1665c0"></i><span data-i18n="lg_biz">公出／出差（整天）</span></span>
-          <span><i class="dot" style="background:#c07a1a"></i><span data-i18n="st_sick_doc">病假·有證明</span></span>
+          <span><i class="dot" style="background:#8a5200"></i><span data-i18n="st_sick_doc">病假·有證明</span></span>
           <span><i class="dot" style="background:#0f7f7a"></i><span data-i18n="st_official">公假</span></span>
           <span><i class="dot" style="background:#8f1d10"></i><span data-i18n="st_absent">曠職</span></span>
           <span><i class="dot" style="background:#5b3fa8"></i><span data-i18n="st_holiday">國定假日（有薪）</span></span>
@@ -763,7 +794,7 @@
       <div class="card tabpanel" id="panel-monthly" style="display:none;">
         <p class="section-title" data-i18n="admin_month_title">月總表</p>
         <div class="cal-head">
-          <select class="field cal-emp-select" id="calEmp" style="margin:0;"></select>
+          <select class="field cal-emp-select" id="calEmp" aria-label="員工" style="margin:0;"></select>
           <div style="display:flex; align-items:center; gap:12px;">
             <span class="cal-title" id="calTitle">—</span>
             <div class="cal-nav">
@@ -780,7 +811,7 @@
           <span><i class="dot red"></i><span data-i18n="lg_red">缺打卡（紅字）</span></span>
           <span><i class="dot leave"></i><span data-i18n="lg_leave">休假（主控端標記）</span></span>
           <span><i class="dot" style="background:#1665c0"></i><span data-i18n="lg_biz">公出／出差（整天）</span></span>
-          <span><i class="dot" style="background:#c07a1a"></i><span data-i18n="st_sick_doc">病假·有證明</span></span>
+          <span><i class="dot" style="background:#8a5200"></i><span data-i18n="st_sick_doc">病假·有證明</span></span>
           <span><i class="dot" style="background:#0f7f7a"></i><span data-i18n="st_official">公假</span></span>
           <span><i class="dot" style="background:#8f1d10"></i><span data-i18n="st_absent">曠職</span></span>
           <span><i class="dot" style="background:#5b3fa8"></i><span data-i18n="st_holiday">國定假日（有薪）</span></span>
@@ -791,10 +822,10 @@
       <div class="card tabpanel" id="panel-daily" style="display:none;">
         <p class="section-title" data-i18n="admin_daily_title">每日打卡狀況</p>
         <div class="field" style="max-width:220px;">
-          <label data-i18n="select_date">選擇日期</label>
+          <label for="dailyDate" data-i18n="select_date">選擇日期</label>
           <input type="date" id="dailyDate">
         </div>
-        <div class="tbl-scroll"><table id="dailyTable"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table id="dailyTable"></table></div>
         <p class="hint" data-i18n="daily_hint">下方的橫列紀錄可用「選擇員工」切換，或直接點表格任一列。「編輯」可改上／下班時間與狀態。</p>
 
         <!-- 個人橫列紀錄：預設一定開啟 -->
@@ -806,18 +837,18 @@
         <p class="section-title" data-i18n="row_log">橫列式打卡紀錄</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
           <div class="field" style="max-width:220px;margin:0;">
-            <label data-i18n="select_emp">選擇員工</label>
+            <label for="drillEmp" data-i18n="select_emp">選擇員工</label>
             <select id="drillEmp"></select>
           </div>
           <div class="field" style="max-width:170px;margin:0;">
-            <label data-i18n="export_month">下載月份</label>
+            <label for="drillYm" data-i18n="export_month">下載月份</label>
             <input type="month" id="drillYm">
           </div>
           <button class="btn-mini" style="padding:10px 14px" id="drillPdfBtn" data-i18n="export_one">下載這位員工 PDF</button>
           <button class="btn-mini" style="padding:10px 14px" id="drillPdfAllBtn" data-i18n="export_all">下載全部員工 PDF</button>
           <button class="btn-mini" style="padding:10px 14px" id="drillCsvBtn" data-i18n="export_csv">CSV</button>
         </div>
-        <div class="tbl-scroll"><table id="drillTable"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table id="drillTable"></table></div>
       </div>
 
       <!-- Employee management -->
@@ -833,18 +864,18 @@
         <div id="leaveBalanceDash"></div>
         <div class="divider"></div>
         <p class="section-title" id="pivotTitle">請假統計表（樞紐分析・今年已核准）</p>
-        <div class="tbl-scroll"><table id="leavePivot"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table id="leavePivot"></table></div>
         <div class="hint" style="margin:6px 0 14px">單位：天。下方選了月份或員工，這張表會跟著只算那個月／那個人（選月份時不含手動補登，「特休剩餘」永遠是目前餘額）。「特休已請」「病假」含系統上線前手動補登的天數；「餘額基準日」是你上次存員工設定的日期，這天（含）之後核准的特休才會從餘額扣，「基準日後已扣」就是扣了幾天；「特休剩餘」就是系統目前實際計算出的餘額，已扣掉核准的特休。待審核的假單還沒扣。</div>
         <div class="divider"></div>
         <p class="section-title" data-i18n="admin_leave_title">請假審核</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-          <div class="field" style="min-width:130px;flex:1"><label>員工</label><select id="reqEmpFilter"><option value="all">全部員工</option></select></div>
-          <div class="field" style="min-width:130px;flex:1"><label>月份</label><select id="reqMonthFilter"><option value="all">全部月份</option></select></div>
-          <div class="field" style="min-width:130px;flex:1"><label>假別</label><select id="reqTypeFilter"><option value="all">全部假別</option></select></div>
-          <div class="field" style="min-width:130px;flex:1"><label>排序</label><select id="reqSortOrder"><option value="desc">日期：新→舊</option><option value="asc">日期：舊→新</option></select></div>
+          <div class="field" style="min-width:130px;flex:1"><label for="reqEmpFilter">員工</label><select id="reqEmpFilter"><option value="all">全部員工</option></select></div>
+          <div class="field" style="min-width:130px;flex:1"><label for="reqMonthFilter">月份</label><select id="reqMonthFilter"><option value="all">全部月份</option></select></div>
+          <div class="field" style="min-width:130px;flex:1"><label for="reqTypeFilter">假別</label><select id="reqTypeFilter"><option value="all">全部假別</option></select></div>
+          <div class="field" style="min-width:130px;flex:1"><label for="reqSortOrder">排序</label><select id="reqSortOrder"><option value="desc">日期：新→舊</option><option value="asc">日期：舊→新</option></select></div>
         </div>
         <div class="field" style="max-width:220px;">
-          <label data-i18n="filter_status">狀態篩選</label>
+          <label for="reqFilter" data-i18n="filter_status">狀態篩選</label>
           <select id="reqFilter">
             <option value="all" data-i18n="f_all">全部</option>
             <option value="pending" data-i18n="f_pending">待審核</option>
@@ -858,7 +889,7 @@
         <div class="msg" id="resyncMsg"></div>
         <div class="msg" id="backfillMsg"></div>
         <div class="msg" id="reclassifyMsg"></div>
-        <div class="tbl-scroll"><table id="allReqTable"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table id="allReqTable"></table></div>
       </div>
 
       <!-- 報帳收據（主控端） -->
@@ -880,9 +911,9 @@
           <div id="rcProjMgrBody"></div>
         </details>
         <div class="rc-filters">
-          <div class="field"><label data-i18n="rc_f_month">報帳月份</label><input type="month" id="rcFMonth"></div>
-          <div class="field"><label data-i18n="rc_f_emp">經手人</label><select id="rcFEmp"></select></div>
-          <div class="field"><label data-i18n="rc_th_status">狀態</label>
+          <div class="field"><label for="rcFMonth" data-i18n="rc_f_month">報帳月份</label><input type="month" id="rcFMonth"></div>
+          <div class="field"><label for="rcFEmp" data-i18n="rc_f_emp">經手人</label><select id="rcFEmp"></select></div>
+          <div class="field"><label for="rcFStatus" data-i18n="rc_th_status">狀態</label>
             <select id="rcFStatus">
               <option value="all" data-i18n="rc_f_all">全部</option>
               <option value="submitted" data-i18n="rc_st_submitted">待確認</option>
@@ -891,8 +922,8 @@
               <option value="buyer" data-i18n="rc_f_buyer">抬頭需確認</option>
             </select>
           </div>
-          <div class="field"><label data-i18n="rc_proj">計畫編號</label><select id="rcFProj"></select></div>
-          <div class="field"><label data-i18n="rc_acct">會計科目</label><select id="rcFAcct"></select></div>
+          <div class="field"><label for="rcFProj" data-i18n="rc_proj">計畫編號</label><select id="rcFProj"></select></div>
+          <div class="field"><label for="rcFAcct" data-i18n="rc_acct">會計科目</label><select id="rcFAcct"></select></div>
         </div>
         <div class="rc-sum" id="rcSummary"></div>
         <div class="rc-elsewhere" id="rcElsewhere"></div>
@@ -901,18 +932,18 @@
           <button class="btn-mini" id="rcCsvBtn" data-i18n="rc_csv">⬇ 匯出清冊 CSV</button>
         </div>
         <div class="msg" id="rcToolMsg"></div>
-        <div class="tbl-scroll"><table id="rcTableAdmin"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table id="rcTableAdmin"></table></div>
         <p class="hint" data-i18n="rc_naming_hint">下載時自動命名為：日期-科目代碼-科目名稱-金額.副檔名</p>
 
         <!-- 支出彙總（樞紐分析） -->
         <div class="divider"></div>
         <p class="section-title" data-i18n="pv_title">📊 支出彙總</p>
         <div class="rc-filters pv-controls">
-          <div class="field"><label data-i18n="pv_from">報帳月份 從</label><input type="month" id="pvFrom"></div>
-          <div class="field"><label data-i18n="pv_to">到</label><input type="month" id="pvTo"></div>
-          <div class="field"><label data-i18n="pv_rows">列</label><select id="pvRows"></select></div>
-          <div class="field"><label data-i18n="pv_cols">欄</label><select id="pvCols"></select></div>
-          <div class="field"><label data-i18n="pv_cur">幣別</label><select id="pvCur"></select></div>
+          <div class="field"><label for="pvFrom" data-i18n="pv_from">報帳月份 從</label><input type="month" id="pvFrom"></div>
+          <div class="field"><label for="pvTo" data-i18n="pv_to">到</label><input type="month" id="pvTo"></div>
+          <div class="field"><label for="pvRows" data-i18n="pv_rows">列</label><select id="pvRows"></select></div>
+          <div class="field"><label for="pvCols" data-i18n="pv_cols">欄</label><select id="pvCols"></select></div>
+          <div class="field"><label for="pvCur" data-i18n="pv_cur">幣別</label><select id="pvCur"></select></div>
           <div class="field pv-check"><label><input type="checkbox" id="pvVerified"> <span data-i18n="pv_verified_only">只算已確認</span></label></div>
         </div>
         <div class="pv-quick">
@@ -923,7 +954,7 @@
           <button class="btn-mini" id="pvCsv" data-i18n="pv_csv">⬇ 匯出彙總 CSV</button>
         </div>
         <div class="rc-sum" id="pvNote"></div>
-        <div class="tbl-scroll"><table class="pv-table" id="pvTable"></table></div>
+        <div class="tbl-scroll" tabindex="0"><table class="pv-table" id="pvTable"></table></div>
         <div id="pvDrill"></div>
       </div>
     </div>
@@ -933,7 +964,7 @@
   <div id="leaveDetailModal" style="display:none; position:fixed; inset:0; background:rgba(20,40,70,0.35); z-index:50; align-items:center; justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
     <div style="background:#fff; border-radius:10px; padding:20px; width:min(640px,94vw); max-height:88vh; overflow:auto; box-shadow:0 8px 30px rgba(0,0,0,0.2);">
       <div id="leaveDetailBody"></div>
-      <div style="margin-top:12px;text-align:right"><button type="button" class="btn-mini" onclick="document.getElementById('leaveDetailModal').style.display='none'">✕ OK</button></div>
+      <div style="margin-top:12px;text-align:right"><button type="button" class="btn-mini" id="leaveDetailClose" onclick="document.getElementById('leaveDetailModal').style.display='none'">✕ OK</button></div>
     </div>
   </div>
 
@@ -942,13 +973,13 @@
     <div style="background:#fff; border-radius:10px; padding:24px; width:min(380px,92vw); box-shadow:0 8px 30px rgba(0,0,0,0.2);">
       <p class="section-title" style="margin-bottom:6px;">編輯假單</p>
       <p class="ident-meta" id="reqEditSub" style="margin-bottom:14px;">—</p>
-      <div class="field"><label>假別</label><select id="reqEditType"></select></div>
-      <div class="field"><label>日期</label><input type="date" id="reqEditDate"></div>
-      <div class="field"><label>起</label><input type="time" id="reqEditStart" step="300"></div>
-      <div class="field"><label>迄</label><input type="time" id="reqEditEnd" step="300"></div>
-      <div class="field"><label>備註</label><input type="text" id="reqEditNote"></div>
+      <div class="field"><label for="reqEditType">假別</label><select id="reqEditType"></select></div>
+      <div class="field"><label for="reqEditDate">日期</label><input type="date" id="reqEditDate"></div>
+      <div class="field"><label for="reqEditStart">起</label><input type="time" id="reqEditStart" step="300"></div>
+      <div class="field"><label for="reqEditEnd">迄</label><input type="time" id="reqEditEnd" step="300"></div>
+      <div class="field"><label for="reqEditNote">備註</label><input type="text" id="reqEditNote"></div>
       <div class="hint" id="reqEditHours" style="margin:4px 0 10px"></div>
-      <div class="msg" id="reqEditMsg"></div>
+      <div class="msg" id="reqEditMsg" role="status"></div>
       <div style="display:flex; gap:8px; margin-top:8px;">
         <button class="btn-primary" id="reqEditSave" style="flex:1">儲存</button>
         <button class="btn-mini" id="reqEditCancel" style="flex:1">取消</button>
@@ -961,7 +992,7 @@
     <div style="background:#fff; border-radius:10px; padding:24px; width:min(360px,92vw); box-shadow:0 8px 30px rgba(0,0,0,0.2);">
       <p class="section-title" id="modalTitle" style="margin-bottom:6px;">編輯時間</p>
       <p class="ident-meta" id="modalSub" style="margin-bottom:16px;">—</p>
-      <div class="field"><label data-i18n="m_status">狀態</label>
+      <div class="field"><label for="modalStatus" data-i18n="m_status">狀態</label>
         <select id="modalStatus">
           <option value="work" data-i18n="m_work">上班</option>
           <option value="business" data-i18n="m_business">公出／出差（整天，不用打卡，計薪、無午餐）</option>
@@ -972,8 +1003,8 @@
         </select>
       </div>
       <div id="modalTimes">
-        <div class="field"><label data-i18n="th_in">上班時間</label><input type="time" id="modalIn" step="1"></div>
-        <div class="field"><label data-i18n="th_out">下班時間</label><input type="time" id="modalOut" step="1"></div>
+        <div class="field"><label for="modalIn" data-i18n="th_in">上班時間</label><input type="time" id="modalIn" step="1"></div>
+        <div class="field"><label for="modalOut" data-i18n="th_out">下班時間</label><input type="time" id="modalOut" step="1"></div>
       </div>
       <div style="display:flex; gap:10px; margin-top:8px;">
         <button class="btn-ghost" id="modalCancel" style="flex:1" data-i18n="cancel">取消</button>
@@ -1126,7 +1157,7 @@ const I18N = {
     bad_email:"請填 Email 或另設密碼，兩者至少要有一個。",
     pw_field:"另設密碼（留空＝用 Email 當密碼）", custom_pw:"自訂密碼",
     clock_in:"上班打卡", clock_out:"下班打卡",
-    emp_rule:"第一次按是上班，之後按是下班（以最後一次為準）。手機時間要正確，差超過 5 分鐘會被擋下。",
+    emp_rule:"第一次按是上班，之後按是下班（以最後一次為準）。時間由打卡伺服器記錄，不受手機時間影響。",
     my_log:"我的考勤紀錄",
     tab_overview:"總覽儀表板", tab_monthly:"月總表", tab_daily:"每日狀況", tab_emp:"員工設定",
     admin_month_title:"月總表 — 每人每日工時", select_month:"選擇月份",
@@ -1230,7 +1261,7 @@ const I18N = {
     bad_email:"Enter an email or set a password — at least one is required.",
     pw_field:"Custom password (blank = use email)", custom_pw:"Custom password",
     clock_in:"Clock In", clock_out:"Clock Out",
-    emp_rule:"First press clocks in; later presses clock out (the last one counts). Your phone clock must be within 5 minutes.",
+    emp_rule:"First press clocks in; later presses clock out (the last one counts). The server records the time, not your phone.",
     my_log:"My attendance",
     tab_overview:"Overview", tab_monthly:"Monthly", tab_daily:"Daily", tab_emp:"Employees",
     admin_month_title:"Monthly overview — daily hours per person", select_month:"Month",
@@ -1787,7 +1818,7 @@ function leaveDetailHtml(empId){
   const reqRows = L.detail.map(x=>{
     const r=x.r;
     const deducted = x.from>0;
-    const row = `<tr${deducted?'':' style="color:#8a94a0"'}>
+    const row = `<tr${deducted?'':' style="color:#5f6b78"'}>
       <td>${r.date}</td><td>${typeName(r.type)}</td>
       <td class="mono" style="white-space:nowrap">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td>
       <td class="mono">${h(r.hours)}</td>
@@ -1797,15 +1828,15 @@ function leaveDetailHtml(empId){
   }).join('');
   const offRows = LEAVE_REQUESTS.filter(r=>r.empId===empId && r.status==='approved' && r.type==='official')
     .sort((a,b)=>a.date<b.date?-1:1)
-    .map(r=>`<tr style="color:#8a94a0"><td>${r.date}</td><td>${typeName('official')}</td><td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td><td class="mono">${h(r.hours)}</td><td class="mono">—</td><td style="font-size:11px">${zh?'公假：不扣任何額度':'official leave: no balance used'}</td></tr>`).join('');
+    .map(r=>`<tr style="color:#5f6b78"><td>${r.date}</td><td>${typeName('official')}</td><td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td><td class="mono">${h(r.hours)}</td><td class="mono">—</td><td style="font-size:11px">${zh?'公假：不扣任何額度':'official leave: no balance used'}</td></tr>`).join('');
   const pend = LEAVE_REQUESTS.filter(r=>r.empId===empId && r.status==='pending').sort((a,b)=>a.date<b.date?-1:1);
-  const pendRows = pend.map(r=>`<tr style="color:#8a94a0"><td>${r.date}</td><td>${typeName(r.type)}</td><td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td><td class="mono">${h(r.hours)}</td><td class="mono">—</td><td style="font-size:11px">${zh?'審核中，核准後才扣':'pending: deducted once approved'}</td></tr>`).join('');
+  const pendRows = pend.map(r=>`<tr style="color:#5f6b78"><td>${r.date}</td><td>${typeName(r.type)}</td><td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td><td class="mono">${h(r.hours)}</td><td class="mono">—</td><td style="font-size:11px">${zh?'審核中，核准後才扣':'pending: deducted once approved'}</td></tr>`).join('');
   const thead = `<tr><th>${zh?'日期':'Date'}</th><th>${zh?'假別':'Type'}</th><th>${zh?'時段':'Time'}</th><th>${zh?'時數':'Hours'}</th><th>${zh?'扣特休':'Deducted'}</th><th>${zh?'剩餘（小時）':'Balance (h)'}</th></tr>`;
   const manualNote = (L.manualAnnual||L.manualSick)
     ? `<div class="hint" style="margin-top:8px">${zh?`系統上線前（今年 1–7 月）的手動補登：特休 ${h(L.manualAnnual)} 小時、病假 ${h(L.manualSick)} 小時。這些只用在「今年已請」的統計，不影響剩餘特休。`:`Manual back-fill before the system started: annual ${h(L.manualAnnual)} h, sick ${h(L.manualSick)} h. Used for the "taken this year" stats only; they do not change the balance.`}</div>` : '';
   return `<div style="font-weight:800;font-size:16px;margin-bottom:4px">${emp.name||''} · ${zh?'特休明細':'Annual leave statement'}</div>
     <div class="hint" style="margin-bottom:10px">${zh?'算法：起點 + 周年加假 − 起點日（含）之後已核准的特休／事假。1 天 = ':'Start + anniversary additions − approved annual/personal leave on or after the start date. 1 day = '}${HOURS_PER_DAY}${zh?' 小時。':' hours.'}</div>
-    <div class="tbl-scroll"><table class="ov-table" style="min-width:520px">${thead}${startRows.join('')}${reqRows}${offRows}${pendRows}
+    <div class="tbl-scroll" tabindex="0"><table class="ov-table" style="min-width:520px">${thead}${startRows.join('')}${reqRows}${offRows}${pendRows}
       <tr style="background:#eaf3fb;font-weight:800"><td colspan="5">${zh?'目前特休剩餘':'Annual leave left now'}</td><td class="mono">${h(L.annualLeft)} ${zh?'小時':'h'}<br>= ${dd(L.annualLeft)} ${zh?'天':'days'}</td></tr></table></div>
     ${seed==null?`<div class="hint" style="margin-top:8px">${zh?'這位員工還沒有設定起點，目前用法定天數扣除。':'No start balance set; using the statutory quota.'}</div>`:''}
     ${manualNote}
@@ -1902,7 +1933,7 @@ let SERVER_SKEW=0;
 let IPV6_SEEN='';   // 打卡伺服器看到的 IPv6（公司名單還沒有 IPv6 時，暫時改用 IPv4 判斷並走備援打卡）  // 伺服器時間 − 手機時間（毫秒），只用來提醒手機時間不準
 
 function personSvg(){ return `<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>`; }
-function avatarInner(url){ return (url&&url.trim())? `<img class="avatar" src="${url}" style="width:100%;height:100%;border:none" onerror="this.replaceWith(document.createRange().createContextualFragment('${personSvg().replace(/'/g,"\\'")}'))">` : personSvg(); }
+function avatarInner(url){ return (url&&url.trim())? `<img class="avatar" alt="" src="${url}" style="width:100%;height:100%;border:none" onerror="this.replaceWith(document.createRange().createContextualFragment('${personSvg().replace(/'/g,"\\'")}'))">` : personSvg(); }
 
 /* ============================================================
    公司 IP 檢查
@@ -2007,9 +2038,10 @@ document.getElementById('forgotPwLink').onclick=(e)=>{ e.preventDefault(); forgo
 /* ---- 頁面內對話框：取代瀏覽器的 alert / confirm / prompt（手機上比較不會被擋、也比較好看） ---- */
 function uiDialog(text,{input=null,cancel=false}={}){
   return new Promise(res=>{
+    const from=document.activeElement;
     const back=document.createElement('div'); back.className='dlg-back';
     const box=document.createElement('div'); box.className='dlg'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
-    const p=document.createElement('p'); p.textContent=String(text??''); box.appendChild(p);
+    const p=document.createElement('p'); p.textContent=String(text??''); p.id='dlgText'; box.setAttribute('aria-labelledby','dlgText'); box.appendChild(p);
     let inp=null;
     if(input!==null){ inp=document.createElement('input'); inp.type='text'; inp.value=input||''; box.appendChild(inp); }
     const row=document.createElement('div'); row.className='row';
@@ -2017,14 +2049,31 @@ function uiDialog(text,{input=null,cancel=false}={}){
     const ok=document.createElement('button'); ok.className='btn-primary'; ok.textContent=t('dlg_ok');
     if(cancel||input!==null) row.appendChild(no);
     row.appendChild(ok); box.appendChild(row); back.appendChild(box); document.body.appendChild(back);
-    const done=v=>{ back.remove(); document.removeEventListener('keydown',key,true); res(v); };
-    const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); done(input!==null?null:false); } else if(e.key==='Enter'){ e.preventDefault(); ok.click(); } };
+    const done=v=>{ back.remove(); document.removeEventListener('keydown',key,true); if(from && from.isConnected) from.focus(); res(v); };
+    const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); done(input!==null?null:false); } else if(e.key==='Enter'){ e.preventDefault(); (document.activeElement===no?no:ok).click(); } else trapTab(e,box); };
     document.addEventListener('keydown',key,true);
     ok.onclick=()=>done(input!==null ? inp.value : true);
     no.onclick=()=>done(input!==null ? null : false);
     (inp||ok).focus();
   });
 }
+/* 視窗打開時：焦點移進去、Tab 不會跑出去、Esc 關閉，關閉後焦點回到原本的按鈕 */
+function trapTab(e,box){
+  if(e.key!=='Tab') return;
+  const f=[...box.querySelectorAll('button,input,select,textarea,a[href]')].filter(x=>!x.disabled && x.offsetParent);
+  if(!f.length) return;
+  const a=document.activeElement, first=f[0], last=f[f.length-1];
+  if(e.shiftKey ? (a===first||a===box) : a===last){ e.preventDefault(); (e.shiftKey?last:first).focus(); }
+}
+[['leaveDetailModal','leaveDetailClose','查假明細 / Leave statement'],['reqEditModal','reqEditCancel','編輯假單'],['timeModal','modalCancel','編輯時間']].forEach(([id,closeId,name])=>{
+  const m=document.getElementById(id), box=m.firstElementChild; let open=false, from=null;
+  box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label',name); box.tabIndex=-1; box.style.outline='none';
+  new MutationObserver(()=>{
+    const on=m.style.display!=='none'; if(on===open) return; open=on;
+    if(on){ from=document.activeElement; box.focus(); } else if(from && from.isConnected) from.focus();
+  }).observe(m,{attributes:true,attributeFilter:['style']});
+  m.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); document.getElementById(closeId).click(); } else trapTab(e,box); });
+});
 const uiAlert  =(m)=>uiDialog(m);
 const uiConfirm=(m)=>uiDialog(m,{cancel:true});
 const uiPrompt =(m,def='')=>uiDialog(m,{input:def});
@@ -2324,18 +2373,18 @@ function renderEmpLog(id){
       inTxt=fmtTime(rec.inMs); outTxt=rec.outMs?fmtTime(rec.outMs):'—';
       if(rec.outMs) hrsTxt=fmtHMS(hoursBetween(rec.inMs,rec.outMs));
     }
-    return `<tr>
-      <td class="mono">${date}</td>
-      <td>${weekdayLabel(date)}</td>
-      <td class="mono">${inTxt}</td>
-      <td class="mono">${outTxt}</td>
-      <td class="mono">${hrsTxt}</td>
-      <td>${statusPillFor(id,date)}</td>
+    return `<tr class="row" role="row">
+      <td role="cell" class="mono c-main">${date}</td>
+      <td role="cell">${weekdayLabel(date)}</td>
+      <td role="cell" class="mono c-sub" data-l="${t('th_in')}">${inTxt}</td>
+      <td role="cell" class="mono c-sub" data-l="${t('th_out')}">${outTxt}</td>
+      <td role="cell" class="mono c-sub" data-l="${t('th_hours')}">${hrsTxt}</td>
+      <td role="cell" class="c-st">${statusPillFor(id,date)}</td>
     </tr>`;
   }).join('');
   document.getElementById('empLogTable').innerHTML=`
-    <tr><th>${t('th_date')}</th><th>${t('th_weekday')}</th><th>${t('th_in')}</th><th>${t('th_out')}</th><th>${t('th_hours')}(24H)</th><th>${t('th_status')}</th></tr>
-    ${rows || `<tr><td colspan="6" style="color:#8a94a0">${LANG==='zh-Hant'?'這個月沒有紀錄':'No records this month'}</td></tr>`}`;
+    <tr class="head" role="row"><th>${t('th_date')}</th><th>${t('th_weekday')}</th><th>${t('th_in')}</th><th>${t('th_out')}</th><th>${t('th_hours')}(24H)</th><th>${t('th_status')}</th></tr>
+    ${rows || `<tr><td colspan="6" style="color:#5f6b78">${LANG==='zh-Hant'?'這個月沒有紀錄':'No records this month'}</td></tr>`}`;
 }
 
 /* ---- 打卡：單一按鈕。今天還沒有上班時間 → 上班；有了 → 下班（可重按，以最後一次為準）。
@@ -2579,7 +2628,7 @@ function setupReqFormToggles(){
   document.querySelectorAll('#reqMode button').forEach(b=>b.addEventListener('click',()=>{
     const m=b.dataset.m, md=document.getElementById('reqMultiDay'), wd=document.getElementById('reqWholeDay');
     const wantMulti=m==='multi', wantWhole=m!=='hours';
-    document.querySelectorAll('#reqMode button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('#reqMode button').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); });
     if(wd.checked!==wantWhole){ wd.checked=wantWhole; wd.dispatchEvent(new Event('change')); }
     if(md.checked!==wantMulti){ md.checked=wantMulti; md.dispatchEvent(new Event('change')); }
   }));
@@ -2616,6 +2665,12 @@ function workDaysInRange(startStr,endStr){
 function closeAllPickers(except){
   document.querySelectorAll('.dp-pop.open,.tp-pop.open').forEach(p=>{ if(p!==except) p.classList.remove('open'); });
 }
+/* Esc：收起選單，焦點回到按鈕 */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  const pop=document.querySelector('.dp-pop.open,.tp-pop.open'); if(!pop) return;
+  closeAllPickers(); const b=pop.parentElement.querySelector('.dp-btn,.tp-btn'); if(b) b.focus();
+});
 /* 捕獲階段：不管內層有沒有 stopPropagation，點到選擇器以外的地方一定收起來 */
 document.addEventListener('click',(e)=>{
   const inside = e.target && e.target.closest && e.target.closest('.dp-wrap,.tp-wrap');
@@ -2633,6 +2688,15 @@ function fmtDateDisplay(dateStr){
     ? `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`
     : d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
 }
+/* 選擇器按鈕的名稱＝欄位名稱＋目前的值 */
+function namePickerBtn(wrap,wrapId){
+  const lab=wrap.closest('.field') && wrap.closest('.field').querySelector('label'), btn=document.getElementById(wrapId+'_btn');
+  if(!lab||!btn) return;
+  if(!lab.id) lab.id=wrapId+'_lab';
+  btn.setAttribute('aria-labelledby',lab.id+' '+btn.id);
+}
+/* 選完會重畫選單，把鍵盤焦點放回同一格 */
+function refocusPicker(wrap,sel){ const el=wrap.querySelector(sel); if(el) el.focus({preventScroll:true}); }
 function initDatePicker(hiddenId, wrapId){
   const hidden=document.getElementById(hiddenId);
   const wrap=document.getElementById(wrapId);
@@ -2654,30 +2718,32 @@ function initDatePicker(hiddenId, wrapId){
       const ds=`${vy}-${pad(vm+1)}-${pad(day)}`;
       const isSel = ds===hidden.value;
       const isToday = ds===ymd(now);
-      daysHtml+=`<div class="dp-day${isSel?' sel':''}${isToday?' today':''}" data-date="${ds}">${day}</div>`;
+      daysHtml+=`<button type="button" class="dp-day${isSel?' sel':''}${isToday?' today':''}" data-date="${ds}" aria-label="${fmtDateDisplay(ds)}" aria-pressed="${isSel}">${day}</button>`;
     }
     wrap.innerHTML = `
       <button type="button" class="dp-btn" id="${wrapId}_btn"><span>${fmtDateDisplay(hidden.value)}</span><span class="ic">&#128197;</span></button>
       <div class="dp-pop" id="${wrapId}_pop">
         <div class="dp-head">
-          <button type="button" id="${wrapId}_prev">&lsaquo;</button>
+          <button type="button" id="${wrapId}_prev" aria-label="${LANG==='zh-Hant'?'上個月':'Previous month'}">&lsaquo;</button>
           <span class="t">${title}</span>
-          <button type="button" id="${wrapId}_next">&rsaquo;</button>
+          <button type="button" id="${wrapId}_next" aria-label="${LANG==='zh-Hant'?'下個月':'Next month'}">&rsaquo;</button>
         </div>
         <div class="dp-grid">${daysHtml}</div>
         <div class="tp-done"><button type="button" id="${wrapId}_done">✓ ${t('done')}</button></div>
       </div>`;
+    namePickerBtn(wrap,wrapId);
     const btn=document.getElementById(`${wrapId}_btn`), pop=document.getElementById(`${wrapId}_pop`);
     btn.onclick=(e)=>{ e.stopPropagation(); const willOpen=!pop.classList.contains('open'); closeAllPickers(); if(willOpen) pop.classList.add('open'); };
-    document.getElementById(`${wrapId}_done`).onclick=(e)=>{ e.stopPropagation(); closeAllPickers(); };
-    document.getElementById(`${wrapId}_prev`).onclick=(e)=>{ e.stopPropagation(); vm--; if(vm<0){vm=11;vy--;} render(); document.getElementById(`${wrapId}_pop`).classList.add('open'); };
-    document.getElementById(`${wrapId}_next`).onclick=(e)=>{ e.stopPropagation(); vm++; if(vm>11){vm=0;vy++;} render(); document.getElementById(`${wrapId}_pop`).classList.add('open'); };
+    document.getElementById(`${wrapId}_done`).onclick=(e)=>{ e.stopPropagation(); closeAllPickers(); btn.focus({preventScroll:true}); };
+    document.getElementById(`${wrapId}_prev`).onclick=(e)=>{ e.stopPropagation(); vm--; if(vm<0){vm=11;vy--;} render(); document.getElementById(`${wrapId}_pop`).classList.add('open'); refocusPicker(wrap,`#${wrapId}_prev`); };
+    document.getElementById(`${wrapId}_next`).onclick=(e)=>{ e.stopPropagation(); vm++; if(vm>11){vm=0;vy++;} render(); document.getElementById(`${wrapId}_pop`).classList.add('open'); refocusPicker(wrap,`#${wrapId}_next`); };
     wrap.querySelectorAll('.dp-day[data-date]').forEach(el=>{
       el.onclick=(e)=>{
         e.stopPropagation();
         hidden.value=el.getAttribute('data-date');
         hidden.dispatchEvent(new Event('change'));
         render();
+        refocusPicker(wrap,`#${wrapId}_btn`);
       };
     });
   }
@@ -2704,32 +2770,34 @@ function initTimePicker(hiddenId, wrapId){
   function render(){
     const cur=parseVal(hidden.value);
     let hoursHtml='', minsHtml='', periodHtml='';
-    for(let h=1; h<=12; h++) hoursHtml+=`<div class="tp-opt${h===cur.h12?' sel':''}" data-h="${h}">${h}</div>`;
-    for(let m=0;m<60;m+=5){ minsHtml+=`<div class="tp-opt${m===cur.m?' sel':''}" data-m="${m}">${pad(m)}</div>`; }
-    ['am','pm'].forEach(p=>{ periodHtml+=`<div class="tp-opt${p===cur.period?' sel':''}" data-p="${p}">${t(p)}</div>`; });
+    for(let h=1; h<=12; h++) hoursHtml+=`<button type="button" class="tp-opt${h===cur.h12?' sel':''}" data-h="${h}" aria-pressed="${h===cur.h12}">${h}</button>`;
+    for(let m=0;m<60;m+=5){ minsHtml+=`<button type="button" class="tp-opt${m===cur.m?' sel':''}" data-m="${m}" aria-pressed="${m===cur.m}">${pad(m)}</button>`; }
+    ['am','pm'].forEach(p=>{ periodHtml+=`<button type="button" class="tp-opt${p===cur.period?' sel':''}" data-p="${p}" aria-pressed="${p===cur.period}">${t(p)}</button>`; });
     wrap.innerHTML = `
       <button type="button" class="tp-btn" id="${wrapId}_btn"><span>${fmtDisplay(hidden.value)}</span><span class="ic">&#128336;</span></button>
       <div class="tp-pop" id="${wrapId}_pop">
         <div class="tp-cols">
-          <div class="tp-col"><div class="tp-label">${t('dp_hour')}</div><div class="tp-list">${hoursHtml}</div></div>
-          <div class="tp-col"><div class="tp-label">${t('dp_minute')}</div><div class="tp-list">${minsHtml}</div></div>
-          <div class="tp-col"><div class="tp-label">${t('dp_period')}</div><div class="tp-list">${periodHtml}</div></div>
+          <div class="tp-col"><div class="tp-label">${t('dp_hour')}</div><div class="tp-list" role="group" aria-label="${t('dp_hour')}">${hoursHtml}</div></div>
+          <div class="tp-col"><div class="tp-label">${t('dp_minute')}</div><div class="tp-list" role="group" aria-label="${t('dp_minute')}">${minsHtml}</div></div>
+          <div class="tp-col"><div class="tp-label">${t('dp_period')}</div><div class="tp-list" role="group" aria-label="${t('dp_period')}">${periodHtml}</div></div>
         </div>
         <div class="tp-done"><button type="button" id="${wrapId}_done">✓ ${t('done')}</button></div>
       </div>`;
+    namePickerBtn(wrap,wrapId);
     const btn=document.getElementById(`${wrapId}_btn`), pop=document.getElementById(`${wrapId}_pop`);
     btn.onclick=(e)=>{ e.stopPropagation(); const willOpen=!pop.classList.contains('open'); closeAllPickers(); if(willOpen){ pop.classList.add('open'); scrollToSel(); } };
-    document.getElementById(`${wrapId}_done`).onclick=(e)=>{ e.stopPropagation(); closeAllPickers(); };
-    function pick(nh12,nperiod,nm){
+    document.getElementById(`${wrapId}_done`).onclick=(e)=>{ e.stopPropagation(); closeAllPickers(); btn.focus({preventScroll:true}); };
+    function pick(nh12,nperiod,nm,key){
       hidden.value=to24(nh12,nperiod,nm);
       hidden.dispatchEvent(new Event('change'));
       render();
       document.getElementById(`${wrapId}_pop`).classList.add('open');
       scrollToSel();
+      refocusPicker(wrap,`[data-${key}].sel`);
     }
-    wrap.querySelectorAll('[data-h]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(Number(el.dataset.h), s.period, s.m); }; });
-    wrap.querySelectorAll('[data-m]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(s.h12, s.period, Number(el.dataset.m)); }; });
-    wrap.querySelectorAll('[data-p]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(s.h12, el.dataset.p, s.m); }; });
+    wrap.querySelectorAll('[data-h]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(Number(el.dataset.h), s.period, s.m, 'h'); }; });
+    wrap.querySelectorAll('[data-m]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(s.h12, s.period, Number(el.dataset.m), 'm'); }; });
+    wrap.querySelectorAll('[data-p]').forEach(el=>{ el.onclick=(e)=>{ e.stopPropagation(); const s=parseVal(hidden.value); pick(s.h12, el.dataset.p, s.m, 'p'); }; });
   }
   // 打開或選完後，讓每一欄捲到目前選的那一格（不然清單每次都跳回最上面）。要在選單顯示後才量得到位置。
   function scrollToSel(){
@@ -2862,21 +2930,21 @@ function renderMyRequests(id){
      同一天同時段已經有待審核／已核准的假單，就表示已經重新送出了 */
   const action=r=>{
     if(r.status!=='rejected') return '';
-    if(findOverlapReq(id,r.date,r.startMin,r.endMin)) return `<span style="color:#8a94a0;font-size:12px">${zh?'已重新送出':'Resubmitted'}</span>`;
+    if(findOverlapReq(id,r.date,r.startMin,r.endMin)) return `<span style="color:#5f6b78;font-size:12px">${zh?'已重新送出':'Resubmitted'}</span>`;
     return `<button type="button" class="btn-mini" onclick="editRejectedReq('${String(r.reqId).replace(/'/g,'')}')">${zh?'✏️ 修改後重送':'✏️ Edit & resubmit'}</button>`;
   };
-  const rows=list.map(r=>`<tr>
-    <td class="mono">${r.date}</td>
-    <td class="type-${r.type}">${typeLabel(r.type)}</td>
-    <td class="mono">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td>
-    <td class="mono">${r.hours}</td>
-    <td>${reqStatusPill(r.status)}</td>
-    <td>${(r.note||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</td>
-    <td>${action(r)}</td>
+  const rows=list.map(r=>`<tr class="row" role="row">
+    <td role="cell" class="mono c-main">${r.date}</td>
+    <td role="cell" class="c-sub type-${r.type}">${typeLabel(r.type)}</td>
+    <td role="cell" class="mono c-sub">${minToHHMM(r.startMin)}–${minToHHMM(r.endMin)}</td>
+    <td role="cell" class="mono c-sub" data-u="${t('hours_unit')}">${r.hours}</td>
+    <td role="cell" class="c-st">${reqStatusPill(r.status)}</td>
+    <td role="cell" class="c-full">${(r.note||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</td>
+    <td role="cell" class="c-full">${action(r)}</td>
   </tr>`).join('');
   document.getElementById('myReqTable').innerHTML=`
-    <tr><th>${t('date')}</th><th>${t('leave_type')}</th><th>${t('time_range')}</th><th>${t('hours_unit')}</th><th>${t('th_status')}</th><th>${t('note_col')}</th><th></th></tr>
-    ${rows||`<tr><td colspan="7" style="color:#8a94a0">${t('no_requests')}</td></tr>`}`;
+    <tr class="head" role="row"><th>${t('date')}</th><th>${t('leave_type')}</th><th>${t('time_range')}</th><th>${t('hours_unit')}</th><th>${t('th_status')}</th><th>${t('note_col')}</th><th></th></tr>
+    ${rows||`<tr><td colspan="7" style="color:#5f6b78">${t('no_requests')}</td></tr>`}`;
 }
 /* 把被駁回的假單帶回請假表單，讓員工修改後重新送出（送出的是一張新的待審核假單） */
 window.editRejectedReq=(reqId)=>{
@@ -3002,7 +3070,7 @@ function renderAllRequests(){
   }).join('');
   document.getElementById('allReqTable').innerHTML=`
     <tr><th>${t('employee')}</th><th>${t('leave_type')}</th><th>${t('date')}</th><th>${t('time_range')}</th><th>${t('hours_unit')}</th><th>${t('th_status')}</th><th>${t('note_col')}</th><th></th></tr>
-    ${rows||`<tr><td colspan="8" style="color:#8a94a0">${t('no_requests')}</td></tr>`}`;
+    ${rows||`<tr><td colspan="8" style="color:#5f6b78">${t('no_requests')}</td></tr>`}`;
 }
 function findReq(reqId){ return LEAVE_REQUESTS.find(r=>r.reqId===reqId); }
 /* 假單狀態變動時，同步把「已核准」的假別寫進 attendance 集合，讓月總表/每日狀況跟著顯示休假；
@@ -3368,7 +3436,7 @@ function renderOverviewDashboard(){
   roster.forEach(id=>{
     const emp=EMPLOYEES[id]; if(!emp) return;
     const wl=workLunchCount(id,`${y}-${pad(m+1)}`);
-    rows+=`<tr><td class="emp-col">${emp.name}<span style="color:#8a94a0;font-weight:400;"> #${emp.empNo||''}</span></td>`
+    rows+=`<tr><td class="emp-col">${emp.name}<span style="color:#5f6b78;font-weight:400;"> #${emp.empNo||''}</span></td>`
       +`<td class="ov-sum" title="${t('wl_office')} ${wl.office} + ${t('st_business')} ${wl.biz}">${wl.workdays}</td><td class="ov-sum lunch">${wl.lunch}</td>`;
     for(let day=1; day<=dim; day++){
       const date=`${y}-${pad(m+1)}-${pad(day)}`;
@@ -3759,7 +3827,7 @@ function renderDrill(id){
     </tr>`;
   }).join('');
   document.getElementById('drillTable').innerHTML=`
-    <tr><th>${t('th_date')}</th><th>${t('th_weekday')}</th><th>${t('th_in')}</th><th>${t('th_out')}</th><th>${t('th_hours')}(24H)</th><th>${t('th_status')}</th><th></th></tr>${rows || `<tr><td colspan="7" style="color:#8a94a0">${LANG==='zh-Hant'?'這個月沒有紀錄':'No records this month'}</td></tr>`}`;
+    <tr><th>${t('th_date')}</th><th>${t('th_weekday')}</th><th>${t('th_in')}</th><th>${t('th_out')}</th><th>${t('th_hours')}(24H)</th><th>${t('th_status')}</th><th></th></tr>${rows || `<tr><td colspan="7" style="color:#5f6b78">${LANG==='zh-Hant'?'這個月沒有紀錄':'No records this month'}</td></tr>`}`;
 }
 window.drill=(id)=>{ DRILL_ID=id; renderDaily(); };
 
@@ -3847,11 +3915,11 @@ function empEditForm(id, isNew){
           <input type="hidden" id="photodata_${key}" value="${e.photoUrl||''}">
         </div>
         <div style="flex:1; min-width:200px;">
-          <div class="field"><label>${t('name')}</label><input id="name_${key}" value="${e.name||''}"></div>
-          <div class="field"><label>${t('emp_no')}</label><input id="id_${key}" value="${e.empNo||''}" maxlength="4" inputmode="numeric" placeholder="0003"></div>
-          <div class="field"><label>${t('email_pw')}</label><input id="email_${key}" value="${e.email||''}" placeholder="name@company.com" autocapitalize="none"></div>
-          ${isNew?`<div class="field"><label>${t('init_pw')}</label><input id="pw_new" placeholder="至少 6 碼"></div>`:`<div class="field"><label>${t('pw_reset_hint')}</label><button class="btn-mini" onclick="sendReset('${key}')">${t('send_reset')}</button></div>`}
-          <div class="field"><label>${t('role')}</label>
+          <div class="field"><label for="name_${key}">${t('name')}</label><input id="name_${key}" value="${e.name||''}"></div>
+          <div class="field"><label for="id_${key}">${t('emp_no')}</label><input id="id_${key}" value="${e.empNo||''}" maxlength="4" inputmode="numeric" placeholder="0003"></div>
+          <div class="field"><label for="email_${key}">${t('email_pw')}</label><input id="email_${key}" value="${e.email||''}" placeholder="name@company.com" autocapitalize="none"></div>
+          ${isNew?`<div class="field"><label for="pw_new">${t('init_pw')}</label><input id="pw_new" placeholder="至少 6 碼"></div>`:`<div class="field"><label>${t('pw_reset_hint')}</label><button class="btn-mini" onclick="sendReset('${key}')">${t('send_reset')}</button></div>`}
+          <div class="field"><label for="role_${key}">${t('role')}</label>
             <select id="role_${key}">
               <option value="employee" ${e.role==='employee'?'selected':''}>${t('role_emp')}</option>
               <option value="admin" ${e.role==='admin'?'selected':''}>${t('role_admin')}</option>
@@ -3861,9 +3929,9 @@ function empEditForm(id, isNew){
             <input type="checkbox" id="noatt_${key}" ${e.noAttendance?'checked':''} style="width:auto;margin:0">
             <span>${t('no_attendance')}</span>
           </label></div>
-          ${isNew?'':`<div class="field"><label>${t('last_day')}</label><input type="date" id="last_${key}" value="${e.lastDay||''}"></div>`}
-          <div class="field"><label>${t('hire_date')}</label><input type="date" id="hire_${key}" value="${e.hireDate||''}" onchange="updateAnnualPreview('${key}')"></div>
-          <div class="field"><label>${t('q_annual_remaining')}</label>
+          ${isNew?'':`<div class="field"><label for="last_${key}">${t('last_day')}</label><input type="date" id="last_${key}" value="${e.lastDay||''}"></div>`}
+          <div class="field"><label for="hire_${key}">${t('hire_date')}</label><input type="date" id="hire_${key}" value="${e.hireDate||''}" onchange="updateAnnualPreview('${key}')"></div>
+          <div class="field"><label for="qar_${key}">${t('q_annual_remaining')}</label>
             <input id="qar_${key}" type="number" min="0" step="0.5" value="${dayStr(leaveLedger(e.id||key).annualLeft)}" placeholder="0">
             <div class="hint" style="margin-top:4px">${t('q_annual_auto_hint')}</div>
           </div>
@@ -3872,11 +3940,11 @@ function empEditForm(id, isNew){
               ${suggestedAnnualDays(e.hireDate)} ${t('days_unit')}（${baseAnnualHours(e.hireDate)} ${t('hours_unit')}）
             </div>
           </div>
-          <div class="field"><label>今年已請特休（系統上線前，1-7月手動補登，天）</label>
+          <div class="field"><label for="yau_${key}">今年已請特休（系統上線前，1-7月手動補登，天）</label>
             <input id="yau_${key}" type="number" min="0" step="0.5" value="${dayStr((e.quota&&e.quota.yearAnnualUsedManualHours)||0)}" placeholder="0">
             <div class="hint" style="margin-top:4px">只填「系統開始使用之前」已經請掉、系統本身沒有紀錄的天數；會加總到儀表板上的「今年已請特休」。系統本身已經記錄到的假單不用重複填在這裡。</div>
           </div>
-          <div class="field"><label>今年已請病假（系統上線前，1-7月手動補登，天）</label>
+          <div class="field"><label for="ysu_${key}">今年已請病假（系統上線前，1-7月手動補登，天）</label>
             <input id="ysu_${key}" type="number" min="0" step="0.5" value="${dayStr((e.quota&&e.quota.yearSickUsedManualHours)||0)}" placeholder="0">
             <div class="hint" style="margin-top:4px">同上，只填系統開始使用之前的病假天數。</div>
           </div>
@@ -3923,7 +3991,7 @@ window.handlePhoto=(key,input)=>{
   reader.onload=()=>{
     const dataUrl=reader.result;
     document.getElementById('photodata_'+key).value=dataUrl;
-    document.getElementById('preview_'+key).innerHTML=`<img class="avatar" src="${dataUrl}" style="width:100%;height:100%;border:none">`;
+    document.getElementById('preview_'+key).innerHTML=`<img class="avatar" alt="" src="${dataUrl}" style="width:100%;height:100%;border:none">`;
   };
   reader.readAsDataURL(file);
 };
@@ -4091,8 +4159,8 @@ function rcRenderProjMgr(force){
     return;
   }
   const rows=RC_PROJECTS.map((p,i)=>`<tr>
-      <td><input id="rcPmCode${i}" value="${rcEsc(p.code)}"></td>
-      <td><input id="rcPmName${i}" value="${rcEsc(p.name||'')}" placeholder="${rcEsc(t('rc_pm_name'))}"></td>
+      <td><input id="rcPmCode${i}" aria-label="${rcEsc(t('rc_proj'))}" value="${rcEsc(p.code)}"></td>
+      <td><input id="rcPmName${i}" aria-label="${rcEsc(t('rc_pm_name'))}" value="${rcEsc(p.name||'')}" placeholder="${rcEsc(t('rc_pm_name'))}"></td>
       <td class="rc-pm-count" data-i="${i}">${count(p.code)} ${t('rc_sum_unit')}</td>
       <td><div class="rc-actions">
         <button class="btn-mini" onclick="rcPmSave(${i})">${t('rc_save')}</button>
@@ -4101,10 +4169,10 @@ function rcRenderProjMgr(force){
   const orphans=[...new Set(RECEIPTS.map(r=>r.project).filter(c=>c && !RC_PROJECTS.some(p=>p.code===c)))];
   body.innerHTML=`<table class="rc-pm-table">
       <thead><tr><th>${t('rc_proj')}</th><th>${t('rc_pm_name')}</th><th>${t('rc_pm_used')}</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="4" style="color:#8a94a0">${t('rc_pm_empty')}</td></tr>`}
+      <tbody>${rows || `<tr><td colspan="4" style="color:#5f6b78">${t('rc_pm_empty')}</td></tr>`}
       <tr class="rc-pm-new">
-        <td><input id="rcPmNewCode" placeholder="${rcEsc(t('rc_pm_newcode'))}"></td>
-        <td><input id="rcPmNewName" placeholder="${rcEsc(t('rc_pm_name'))}"></td>
+        <td><input id="rcPmNewCode" aria-label="${rcEsc(t('rc_pm_newcode'))}" placeholder="${rcEsc(t('rc_pm_newcode'))}"></td>
+        <td><input id="rcPmNewName" aria-label="${rcEsc(t('rc_pm_name'))}" placeholder="${rcEsc(t('rc_pm_name'))}"></td>
         <td></td>
         <td><button class="btn-mini" onclick="rcPmAdd()">＋ ${t('rc_pm_add')}</button></td></tr>
       </tbody></table>
@@ -4177,8 +4245,8 @@ function rcRenderBuyerMgr(force){
     : g.basis==='name' ? `<span class="pill approved">✓ ${t('bm_by_name')}</span>`
     : `<span class="pill rc-buyer-bad">⚠ ${t('rc_buyer_other')}</span>`;
   const rows=groups.map((g,i)=>`<tr>
-      <td>${rcEsc(g.name)||'<span style="color:#8a94a0">—</span>'}${Object.keys(g.names).length>1?`<div class="rc-claim">${t('bm_variants')} ${Object.keys(g.names).length}</div>`:''}</td>
-      <td style="font-family:var(--mono)">${g.tax?rcEsc(g.tax):'<span style="color:#8a94a0">—</span>'}${g.tax&&g.tax===vkn?` <span class="pill approved">${t('bm_current')}</span>`:''}</td>
+      <td>${rcEsc(g.name)||'<span style="color:#5f6b78">—</span>'}${Object.keys(g.names).length>1?`<div class="rc-claim">${t('bm_variants')} ${Object.keys(g.names).length}</div>`:''}</td>
+      <td style="font-family:var(--mono)">${g.tax?rcEsc(g.tax):'<span style="color:#5f6b78">—</span>'}${g.tax&&g.tax===vkn?` <span class="pill approved">${t('bm_current')}</span>`:''}</td>
       <td class="rc-pm-count"><a href="#" onclick="BM_OPEN=BM_OPEN==='${rcEsc(g.key)}'?null:'${rcEsc(g.key)}';rcRenderBuyerMgr(true);return false;">${g.list.length} ${t('rc_sum_unit')}</a></td>
       <td>${status(g)}</td>
       <td><div class="rc-actions">
@@ -4194,9 +4262,9 @@ function rcRenderBuyerMgr(force){
       ${vkn?(vknSeen?` · <span style="color:var(--good)">${t('bm_vkn_seen')}</span>`:` · <span style="color:var(--warn)">${t('bm_vkn_unseen')}</span>`):''}
       · ${t('bm_names')}：${rcEsc((RC_BUYER.names||[]).join('、'))}</div>
     ${suspect.length?`<div class="rc-elsewhere">⚠ ${t('bm_suspect')} ${suspect.map(g=>`<b style="font-family:var(--mono)">${rcEsc(g.tax)}</b>（${g.list.length} ${t('rc_sum_unit')}）`).join('、')}</div>`:''}
-    <div class="tbl-scroll"><table class="rc-pm-table">
+    <div class="tbl-scroll" tabindex="0"><table class="rc-pm-table">
       <thead><tr><th>${t('bm_buyer_name')}</th><th>${t('bm_buyer_vkn')}</th><th>${t('bm_count')}</th><th>${t('bm_result')}</th><th></th></tr></thead>
-      <tbody>${rows||`<tr><td colspan="5" style="color:#8a94a0">${t('bm_empty')}</td></tr>`}</tbody></table></div>
+      <tbody>${rows||`<tr><td colspan="5" style="color:#5f6b78">${t('bm_empty')}</td></tr>`}</tbody></table></div>
     <p class="hint">${t('bm_nobuyer').replace('{n}',noBuyer.length).replace('{c}',car)}${unread?' · '+t('bm_unread').replace('{n}',unread):''}</p>
     <div class="msg" id="rcBmMsg"></div>`;
 }
@@ -4286,7 +4354,7 @@ function rcFormHtml(p){
     <div class="rc-previews" id="${p}Prev"></div>
     <p class="hint" ${L('rc_simple_hint')}</p>
     <button class="btn-primary" id="${p}Submit" ${L('rc_submit')}</button>
-    <div class="msg" id="${p}Msg"></div>`;
+    <div class="msg" id="${p}Msg" role="status"></div>`;
 }
 function rcInitForm(){
   if(!CURRENT || RC_FORM_ROLE===CURRENT.id) return;
@@ -4312,7 +4380,7 @@ function rcRenderPrev(p){
   box.querySelectorAll('img').forEach(img=>URL.revokeObjectURL(img.src));
   box.innerHTML = RC_PENDING[p].map((f,i)=>`
     <div class="rc-thumb">${rcIsPdf(f) ? '📄<br>'+rcEsc(f.name) : `<img src="${URL.createObjectURL(f)}" alt="">`}
-      <button type="button" onclick="rcRemovePending('${p}',${i})">×</button></div>`).join('');
+      <button type="button" onclick="rcRemovePending('${p}',${i})" aria-label="${LANG==='zh-Hant'?'移除':'Remove'}">×</button></div>`).join('');
   // 多張時，廠商、金額要之後逐筆補
   const multi = RC_PENDING[p].length>1;
   [$id(p+'Vendor'),$id(p+'Amount')].forEach(el=>{ if(el){ el.disabled=multi; if(multi) el.value=''; } });
@@ -4704,13 +4772,13 @@ function rcSortList(list){
 }
 function rcToggleSort(){ RC_SORT_DIR = RC_SORT_DIR==='desc'?'asc':'desc'; renderReceipts(); }
 function rcDateTh(){
-  return `<th class="rc-sort" onclick="rcToggleSort()" title="${rcEsc(t('rc_sort_tip'))}">${t('rc_date')} ${RC_SORT_DIR==='desc'?'▼':'▲'}</th>`;
+  return `<th class="rc-sort" aria-sort="${RC_SORT_DIR==='desc'?'descending':'ascending'}" title="${rcEsc(t('rc_sort_tip'))}"><button type="button" onclick="rcToggleSort()">${t('rc_date')} ${RC_SORT_DIR==='desc'?'▼':'▲'}</button></th>`;
 }
 function rcRowHtmlSimple(r){
   const pill = r.status==='verified' ? `<span class="pill approved">${t('rc_st_verified')}</span>` : `<span class="pill pending">${t('rc_st_submitted')}</span>`;
   const icon = r.mime==='application/pdf' ? '📄 ' : '🧾 ';
-  return `<tr><td style="white-space:nowrap">${rcDateCell(r)}</td><td>${pill}</td>
-    <td><div class="rc-actions">
+  return `<tr class="row" role="row"><td role="cell" class="c-main" style="white-space:nowrap">${rcDateCell(r)}</td><td role="cell" class="c-st">${pill}</td>
+    <td role="cell" class="c-full"><div class="rc-actions">
       <button class="btn-mini" onclick="rcView('${r.id}')">${icon}${t('rc_view')}</button>
       ${r.status!=='verified'?`<button class="btn-mini danger" onclick="rcDelete('${r.id}')">${t('rc_delete')}</button>`:''}
     </div></td></tr>`;
@@ -4721,7 +4789,7 @@ function rcItemPhotoHtml(r,canEdit){
   if(r.category!==RC_NONCONSUMABLE) return '';
   const has=!!r.itemChunks;
   const btn=(label,fn,cls)=>`<button class="btn-mini ${cls||''}" onclick="${fn}('${r.id}')">${label}</button>`;
-  return `<div class="rc-item" style="margin-top:6px;font-size:12px;${has?'':'color:#c07a1a;font-weight:700'}">📸 ${t('rc_item_photo')}：
+  return `<div class="rc-item" style="margin-top:6px;font-size:12px;${has?'':'color:#8a5200;font-weight:700'}">📸 ${t('rc_item_photo')}：
     ${has ? btn(t('rc_item_view'),'rcItemView')+(canEdit?btn(t('rc_item_replace'),'rcItemPick')+btn(t('rc_item_del'),'rcItemRemove','danger'):'')
           : (canEdit ? btn(t('rc_item_upload'),'rcItemPick') : t('rc_item_missing'))}</div>`;
 }
@@ -4730,17 +4798,17 @@ function rcRowHtml(r, admin){
   if(RC_EDITING===r.id && canEdit){
     const curs=RC_CURS.map(c=>`<option ${r.currency===c?'selected':''}>${c}</option>`).join('');
     return `<tr class="rc-edit">
-      <td><input type="date" id="rcEdDate" value="${rcEsc(r.date)}">
+      <td><input type="date" id="rcEdDate" aria-label="${rcEsc(t('rc_date'))}" value="${rcEsc(r.date)}">
           ${admin?`<label class="rc-claim-lbl">${t('rc_claim')}<input type="month" id="rcEdClaim" value="${rcEsc(rcClaimMonth(r))}"></label>`:''}</td>
       ${admin?`<td>${rcEsc(rcName(r.uid))}</td>`:''}
-      <td><input type="text" id="rcEdVendor" value="${rcEsc(r.vendor)}"></td>
-      <td><div class="rc-amt"><input type="number" step="0.01" inputmode="decimal" id="rcEdAmount" value="${r.amount==null?'':rcEsc(r.amount)}"><select id="rcEdCur">${curs}</select></div></td>
-      ${admin?`<td><select id="rcEdProj" class="rc-acct-sel">${rcProjOptions(r.project,false)}</select></td>`:''}
-      <td><select id="rcEdCat" class="rc-acct-sel">${rcAcctOptions(r.category)}</select></td>
-      <td><input type="text" id="rcEdBuyer" placeholder="${rcEsc(t('rc_buyer'))}" value="${rcEsc(r.buyerName)}">
-          <input type="text" id="rcEdBuyerTax" placeholder="VKN" inputmode="numeric" value="${rcEsc(r.buyerTaxId)}" style="margin-top:4px">
-          <input type="text" id="rcEdPlate" placeholder="${rcEsc(t('rc_plate'))}" value="${rcEsc(r.plate)}" style="margin-top:4px"></td>
-      <td><input type="text" id="rcEdNote" value="${rcEsc(r.note)}"></td>
+      <td><input type="text" id="rcEdVendor" aria-label="${rcEsc(t('rc_vendor'))}" value="${rcEsc(r.vendor)}"></td>
+      <td><div class="rc-amt"><input type="number" step="0.01" inputmode="decimal" id="rcEdAmount" aria-label="${rcEsc(t('rc_amount'))}" value="${r.amount==null?'':rcEsc(r.amount)}"><select id="rcEdCur" aria-label="Currency">${curs}</select></div></td>
+      ${admin?`<td><select id="rcEdProj" aria-label="${rcEsc(t('rc_proj'))}" class="rc-acct-sel">${rcProjOptions(r.project,false)}</select></td>`:''}
+      <td><select id="rcEdCat" aria-label="${rcEsc(t('rc_acct'))}" class="rc-acct-sel">${rcAcctOptions(r.category)}</select></td>
+      <td><input type="text" id="rcEdBuyer" aria-label="${rcEsc(t('rc_buyer'))}" placeholder="${rcEsc(t('rc_buyer'))}" value="${rcEsc(r.buyerName)}">
+          <input type="text" id="rcEdBuyerTax" aria-label="VKN" placeholder="VKN" inputmode="numeric" value="${rcEsc(r.buyerTaxId)}" style="margin-top:4px">
+          <input type="text" id="rcEdPlate" aria-label="${rcEsc(t('rc_plate'))}" placeholder="${rcEsc(t('rc_plate'))}" value="${rcEsc(r.plate)}" style="margin-top:4px"></td>
+      <td><input type="text" id="rcEdNote" aria-label="${rcEsc(t('rc_th_note'))}" value="${rcEsc(r.note)}"></td>
       <td></td>
       <td><div class="rc-actions">
         <button class="btn-mini" onclick="rcSave('${r.id}')">${t('rc_save')}</button>
@@ -4759,9 +4827,9 @@ function rcRowHtml(r, admin){
     ${admin?`<td style="white-space:nowrap">${rcEsc(rcName(r.uid))}</td>`:''}
     <td>${r.vendor?rcEsc(r.vendor)+ai('vendor'):missing}</td>
     <td style="white-space:nowrap;text-align:right">${rcAmountText(r)?rcAmountText(r)+ai('amount'):missing}</td>
-    ${admin?`<td><select class="rc-acct-sel ${r.project?'':'empty'}" onchange="rcSetProj('${r.id}',this)">${rcProjOptions(r.project,true)}</select></td>`:''}
+    ${admin?`<td><select aria-label="${rcEsc(t('rc_proj'))}" class="rc-acct-sel ${r.project?'':'empty'}" onchange="rcSetProj('${r.id}',this)">${rcProjOptions(r.project,true)}</select></td>`:''}
     <td>${admin
-      ? `<select class="rc-acct-sel ${RC_ACCT_NAME[r.category]?'':'empty'}" onchange="rcSetAcct('${r.id}',this.value)">${rcAcctOptions(r.category)}</select>${rcItemPhotoHtml(r,canEdit)}`
+      ? `<select aria-label="${rcEsc(t('rc_acct'))}" class="rc-acct-sel ${RC_ACCT_NAME[r.category]?'':'empty'}" onchange="rcSetAcct('${r.id}',this.value)">${rcAcctOptions(r.category)}</select>${rcItemPhotoHtml(r,canEdit)}`
       : rcEsc(rcAcctLabel(r.category))+rcItemPhotoHtml(r,false)}</td>
     <td>${rcBuyerHtml(r, admin && !!RC_AI_KEY && rcAiNeeds(r))}</td>
     <td>${rcEsc(r.note)}</td>
@@ -4823,9 +4891,9 @@ function renderReceipts(){
         ` <button class="btn-mini" onclick="rcGoMonth('')">${t('rc_else_all')}</button>` : '';
     } else el.innerHTML='';
   }
-  if(!list.length){ table.innerHTML=`<tbody><tr><td style="color:#8a94a0">${t('rc_empty')}</td></tr></tbody>`; return; }
+  if(!list.length){ table.innerHTML=`<tbody><tr><td style="color:#5f6b78">${t('rc_empty')}</td></tr></tbody>`; return; }
   if(!admin){
-    table.innerHTML=`<thead><tr>${rcDateTh()}<th>${t('rc_th_status')}</th><th>${t('rc_th_action')}</th></tr></thead>
+    table.innerHTML=`<thead class="sort"><tr>${rcDateTh()}<th>${t('rc_th_status')}</th><th>${t('rc_th_action')}</th></tr></thead>
       <tbody>${list.map(rcRowHtmlSimple).join('')}</tbody>`;
     return;
   }
@@ -5099,8 +5167,8 @@ function pvRenderDrill(d){
   const title=[rk==='*'?null:d.R.name(rk), ck==='*'?null:d.C.name(ck)].filter(Boolean).join(' × ')||t('pv_total');
   const sum=list.reduce((s,r)=>s+Number(r.amount||0),0);
   box.innerHTML=`<div class="pv-drill"><div class="pv-drill-h"><span>${rcEsc(title)} · ${list.length} ${t('rc_sum_unit')} · ${pvFmt(sum)} ${d.cur}</span>
-      <button class="btn-mini" onclick="PV_SEL=null;renderPivot()">✕</button></div>
-    <div class="tbl-scroll"><table><thead><tr><th>${t('rc_date')}</th><th>${t('rc_claim')}</th><th>${t('rc_vendor')}</th><th>${t('rc_proj')}</th><th>${t('rc_acct')}</th><th>${t('rc_th_person')}</th><th style="text-align:right">${t('rc_amount')}</th><th>${t('rc_th_status')}</th><th></th></tr></thead>
+      <button class="btn-mini" onclick="PV_SEL=null;renderPivot()" aria-label="關閉">✕</button></div>
+    <div class="tbl-scroll" tabindex="0"><table><thead><tr><th>${t('rc_date')}</th><th>${t('rc_claim')}</th><th>${t('rc_vendor')}</th><th>${t('rc_proj')}</th><th>${t('rc_acct')}</th><th>${t('rc_th_person')}</th><th style="text-align:right">${t('rc_amount')}</th><th>${t('rc_th_status')}</th><th></th></tr></thead>
     <tbody>${list.map(r=>`<tr><td>${rcEsc(r.date)}</td><td>${rcEsc(rcClaimMonth(r))}</td><td>${rcEsc(r.vendor||'')}</td>
       <td>${rcEsc(r.project?rcProjLabel(r.project):'—')}</td><td>${rcEsc(rcAcctLabel(r.category)||'—')}</td><td>${rcEsc(rcName(r.uid))}</td>
       <td style="text-align:right;white-space:nowrap">${rcEsc(rcAmountText(r))}</td>
