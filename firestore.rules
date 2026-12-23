@@ -32,9 +32,9 @@ service cloud.firestore {
 
     // ───────── 打卡系統 ─────────
 
-    // 員工資料：登入的員工都能讀（畫面要顯示姓名、頭像）；只有主控端能新增、修改、刪除
+    // 員工資料：員工只能讀自己的；主控端能讀全部，也只有主控端能新增、修改、刪除
     match /employees/{empId} {
-      allow read: if isEmployee() || (signedIn() && request.auth.uid == empId);
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == empId);
       allow write: if isAdmin();
     }
 
