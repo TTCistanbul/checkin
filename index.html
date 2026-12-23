@@ -2099,9 +2099,13 @@ function cleanReceipt(id,r){
 function startListeners(){
   stopListeners();
   setDbState(t('db_loading'),'');
-  UNSUBS.push(DB.collection('employees').onSnapshot(qs=>{
+  /* 員工只抓自己的資料；主控端抓全部 */
+  const empCol=DB.collection('employees');
+  const empSrc = CURRENT && CURRENT.role!=='admin' ? empCol.doc(CURRENT.id) : empCol;
+  UNSUBS.push(empSrc.onSnapshot(qs=>{
     const next={};
-    qs.forEach(d=>{ next[d.id]={ id:d.id, ...d.data() }; });
+    const add=d=>{ next[d.id]={ id:d.id, ...d.data() }; };
+    if(typeof qs.forEach==='function') qs.forEach(add); else if(qs.exists) add(qs);
     EMPLOYEES=next;
     if(CURRENT && EMPLOYEES[CURRENT.id]) CURRENT=EMPLOYEES[CURRENT.id];
     setDbState(t('db_ok'),'ok'); renderAll();
