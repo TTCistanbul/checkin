@@ -151,10 +151,16 @@ service cloud.firestore {
         && request.resource.data.get('log', []).size() >= resource.data.get('log', []).size();
     }
 
-    // 薪資表（打卡系統的「💰 薪資」分頁）：只有 Eva，其他主控端（包括 Tasha）也讀不到
+    // 薪資表（打卡系統的「💰 薪資」分頁）：Eva 可以讀寫，其他主控端（包括 Tasha）讀不到
     match /payrolls/{month} {
       allow read, write: if isAdmin()
         && request.auth.token.email == 'evatzeng@taitra.org.tw';
+      // 總部會計（覆核頁 payroll-review.html）：只能讀「已發薪・鎖定」的月份，不能寫。
+      // email_verified 不能拿掉：信箱沒驗證過的帳號，不能證明是她本人。
+      allow read: if signedIn()
+        && request.auth.token.email == 'sherryhuang@taitra.org.tw'
+        && request.auth.token.email_verified == true
+        && resource.data.locked == true;
     }
 
     // 一對一面談紀錄：只有 Eva

@@ -11,11 +11,14 @@
        事假超出特休餘額的時數：按 8 小時＝1 天扣
        到職日之前、最後工作日之後：不計薪
    - 月份勾選「已發薪・鎖定」後，就不會再跟著打卡資料變動。
+   - 總部覆核頁（payroll-review.html）也用這支檔案：REVIEW 模式只讀「已鎖定」的月份，
+     所有欄位都不能改，也絕對不會寫入資料庫。
    這支檔案跟 index.html 共用全域變數（EMPLOYEES、ATT、dayStatus、leaveLedger…）。
    ============================================================ */
 (function(){
 const PAYROLL_EMAIL = 'evatzeng@taitra.org.tw';
 const TZ = 'Europe/Istanbul';
+const REVIEW = window.PAYROLL_REVIEW===true;   // 總部覆核頁：唯讀
 
 const DEF_SET={ceiling:297270,stampRate:0.759,stampEx:250.70,lunchUSD:10,lunchEx:300,transport:3628,erN:21.75,eeN:15,erR:24.75,eeR:7.5,};
 const SET_LAB={ceiling:'SGK 基數上限（TL）',stampRate:'印花稅率（%）',stampEx:'印花稅免稅額（TL）',lunchUSD:'午餐津貼（USD／天）',lunchEx:'午餐免稅額（TL／天）',transport:'交通補助（TL／月）',erN:'雇主負擔 %（一般）',eeN:'員工自付 %（一般）',erR:'雇主負擔 %（退休）',eeR:'員工自付 %（退休）'};
@@ -36,6 +39,7 @@ function signedEmail(){
   try{ const u=AUTH && AUTH.currentUser; return ((u&&u.email)||'').toLowerCase(); }catch(e){ return ''; }
 }
 function allowed(){
+  if(REVIEW) return !!signedEmail();   // 能讀到什麼由 Firestore 規則決定
   const previewing = typeof isPreviewing==='function' && isPreviewing();
   return !previewing && typeof CURRENT!=='undefined' && CURRENT && CURRENT.role==='admin' && signedEmail()===PAYROLL_EMAIL;
 }
@@ -93,7 +97,7 @@ function guessEmp(name){
 }
 /* 依打卡更新自動欄位；有變動回傳 true */
 function syncAuto(){
-  if(!S || S.locked) return false;
+  if(REVIEW || !S || S.locked) return false;
   let ch=false;
   S.people.forEach(p=>{
     if(p.type!=='local' || !p.auto || !p.empId) return;
@@ -127,15 +131,15 @@ function calc(p){
 function buildPanel(){
   if(built) return; built=true;
   $('panel-payroll').innerHTML=`
-  <div class="pr">
-    <p class="section-title">薪資計算 Payroll <span class="pr-lock">🔒 只有 ${esc(PAYROLL_EMAIL)} 看得到</span></p>
+  <div class="pr${REVIEW?' pr-ro':''}">
+    <p class="section-title">薪資計算 Payroll <span class="pr-lock">${REVIEW?'🔒 總部覆核・唯讀（只顯示已鎖定的月份）':`🔒 只有 ${esc(PAYROLL_EMAIL)} 和總部覆核看得到（總部只看得到已鎖定的月份）`}</span></p>
     <div class="pr-rate">
-      <label>薪資月份（換到新月份會沿用上個月的人員）<input id="prMonth" type="month"></label>
-      <label>已儲存的月份<select id="prSaved"><option value="">—</option></select></label>
+      <label class="pr-edit">薪資月份（換到新月份會沿用上個月的人員）<input id="prMonth" type="month"></label>
+      <label>${REVIEW?'薪資月份':'已儲存的月份'}<select id="prSaved"><option value="">—</option></select></label>
       <label>TCMB USD 買入匯率（döviz alış）<input id="prRate" type="number" step="0.00001" inputmode="decimal" placeholder="例如 50.5376"></label>
       <div class="pr-note"><a href="https://www.tcmb.gov.tr/" target="_blank" rel="noopener">開啟 TCMB 首頁 ↗</a><br>「TCMB Döviz Kurları」的 USD <b>Alış</b>（左邊那欄）</div>
     </div>
-    <label class="pr-chk pr-lockrow"><input type="checkbox" id="prLocked"> 本月已發薪・鎖定（天數不再跟著打卡更新）</label>
+    <label class="pr-chk pr-lockrow pr-edit"><input type="checkbox" id="prLocked"> 本月已發薪・鎖定（天數不再跟著打卡更新）</label>
     <p class="pr-warn" id="prRateWarn">請先輸入發薪日的 TCMB 匯率。</p>
     <p class="pr-note" id="prStatus" role="status">讀取中…</p>
 
@@ -145,7 +149,7 @@ function buildPanel(){
 
     <div class="divider"></div>
     <p class="section-title">人員與本月資料</p>
-    <div class="pr-tools">
+    <div class="pr-tools pr-edit">
       <button class="btn-mini" id="prAddLocal">＋ 新增當地雇員</button>
       <button class="btn-mini" id="prAddExpat">＋ 新增駐外人員</button>
       <button class="btn-mini" id="prBonusAll">🎁 當地雇員加發一個月薪水</button>
@@ -165,14 +169,14 @@ function buildPanel(){
 
     <div class="divider"></div>
     <details class="pr-details">
-      <summary>年度參數與規則（2027 年調整時修改這裡）</summary>
+      <summary>年度參數與規則${REVIEW?'':'（2027 年調整時修改這裡）'}</summary>
       <div class="pr-set" id="prSettings"></div>
       <p class="pr-note">午餐津貼：上班卡在 12:00 以前（伊斯坦堡時間）才算一天，跟月總表的 🍱 天數相同；公出／出差、公假、病假、休假當天不算。<br>
       計薪天數：每月固定 30 天，扣掉曠職、公假、事假超出特休餘額的時數（8 小時＝1 天）；病假、公出照付。到職或離職的月份按在職天數算。<br>
       加班費：月薪 ÷ 30 ÷ 8 × 時數 × 1.5（平日）或 × 2（國定假日），每一筆四捨五入到整數美元。<br>
       午餐津貼免稅額從 SGK 基數和印花稅基數扣除；SGK 基數有上限，印花稅不受上限影響。</p>
     </details>
-    <div class="pr-tools" style="margin-top:12px">
+    <div class="pr-tools pr-edit" style="margin-top:12px">
       <button class="btn-mini" id="prExport">下載備份（JSON）</button>
       <label class="btn-mini pr-file">匯入備份（JSON）<input type="file" id="prImport" accept="application/json,.json" hidden></label>
     </div>
@@ -202,7 +206,7 @@ function renderPeople(){
     return `<div class="pr-person" data-i="${i}">
       <div class="pr-row"><label>姓名<input data-k="name" value="${esc(p.name)}"></label>
         <label>身分<select data-k="type"><option value="local"${loc?' selected':''}>當地雇員（發 TL）</option><option value="expat"${loc?'':' selected'}>駐外人員（發 USD）</option></select></label></div>
-      ${loc?`<div class="pr-row"><label>打卡系統的員工<select data-k="empId">${empOptions(p.empId)}</select></label>
+      ${loc&&!REVIEW?`<div class="pr-row"><label>打卡系統的員工<select data-k="empId">${empOptions(p.empId)}</select></label>
         <label class="pr-chk" style="align-self:end"><input type="checkbox" data-k="auto"${p.auto?' checked':''}${linked?'':' disabled'}> 天數依打卡自動帶入</label></div>`:''}
       <div class="pr-row"><label>加發月薪 USD（ikramiye）<input data-k="bonus" type="number" step="0.01" inputmode="decimal" value="${esc(p.bonus)}" placeholder="0"></label><span></span></div>
       <div class="pr-row"><label>月薪 USD（gross）<input data-k="salary" type="number" step="0.01" inputmode="decimal" value="${esc(p.salary)}"></label>
@@ -218,9 +222,9 @@ function renderPeople(){
           <label>平日時數<input data-o="n" type="number" step="0.5" inputmode="decimal" value="${esc(o.n)}"></label>
           <label>假日時數<input data-o="h" type="number" step="0.5" inputmode="decimal" value="${esc(o.h)}"></label>
           <label>或金額 USD<input data-o="usd" type="number" step="1" inputmode="decimal" value="${esc(o.usd)}"></label>
-          <button class="btn-mini" data-del="${j}" aria-label="刪除這筆加班">✕</button></div>`).join('')}
-        <button class="btn-mini" data-addot style="margin-top:6px">＋ 加班</button></div>`:''}
-      <button class="btn-mini pr-rm" data-rm>移除此人</button>
+          <button class="btn-mini pr-edit" data-del="${j}" aria-label="刪除這筆加班">✕</button></div>`).join('')}
+        <button class="btn-mini pr-edit" data-addot style="margin-top:6px">＋ 加班</button></div>`:''}
+      <button class="btn-mini pr-rm pr-edit" data-rm>移除此人</button>
     </div>`}).join('');
 }
 function renderResults(){
@@ -269,10 +273,12 @@ function renderAllPr(){
   $('prMonth').value=S.month||''; $('prRate').value=S.rate||''; $('prExtra').value=S.extra||'';
   $('prLocked').checked=!!S.locked;
   renderSettings(); syncAuto(); renderPeople(); renderResults(); fillSaved();
+  if(REVIEW) document.querySelectorAll('.pr input,.pr select').forEach(el=>{ if(el.id!=='prSaved') el.disabled=true; });
 }
 
 /* ---------- 儲存 ---------- */
 async function flush(){
+  if(REVIEW) return;   // 唯讀：不寫入
   if(!PDB||!S||!/^\d{4}-\d{2}$/.test(S.month||'')||!allowed())return;
   if(writing){again=true;return}
   writing=true; status('儲存中…');
@@ -281,7 +287,7 @@ async function flush(){
   catch(e){ console.error('[payroll save]',e); status(e&&e.code==='permission-denied'?'沒有權限儲存（請確認 Firestore 規則已更新）':'儲存失敗，請稍後再改一次'); }
   writing=false; if(again){again=false;flush()}
 }
-function changed(){ renderResults(); clearTimeout(timer); timer=setTimeout(flush,900); }
+function changed(){ if(REVIEW) return; renderResults(); clearTimeout(timer); timer=setTimeout(flush,900); }
 
 function bySalary(list){ return list.slice().sort((a,b)=>n(b.salary)-n(a.salary)); }
 function blankMonth(m){
@@ -291,8 +297,13 @@ function blankMonth(m){
   return {month:m,rate:'',extra:src.extra||'',locked:false,set:{...DEF_SET,...src.set},
     people:bySalary(src.people).map(p=>({...p,ot:[],bonus:'',paid:30,work:0,empId:p.empId||(p.type==='local'?guessEmp(p.name):''),auto:p.type==='local'?(p.auto!==false):false}))};
 }
+function lastSaved(d){
+  const t=new Date(d.updatedAt||''); if(isNaN(t)) return '';
+  return ' · 最後修改 '+new Intl.DateTimeFormat('zh-TW',{timeZone:TZ,dateStyle:'medium',timeStyle:'short'}).format(t)+'（伊斯坦堡時間）';
+}
 function openMonth(m){
-  if(months[m]){ S=clone(months[m]); S.set={...DEF_SET,...S.set}; S.people=bySalary(S.people); renderAllPr(); status(S.locked?'本月已鎖定':'已載入'); return; }
+  if(months[m]){ S=clone(months[m]); S.set={...DEF_SET,...S.set}; S.people=bySalary(S.people); renderAllPr(); status(REVIEW?'已鎖定'+lastSaved(S):S.locked?'本月已鎖定':'已載入'); return; }
+  if(REVIEW) return;
   S=blankMonth(m); renderAllPr(); changed();
 }
 
@@ -301,16 +312,23 @@ async function load(){
   status('讀取中…');
   try{
     PDB=firebase.firestore();
-    const snap=await PDB.collection('payrolls').get();
+    /* 覆核頁一定要帶 locked==true 的條件，Firestore 規則才會放行 */
+    const col=PDB.collection('payrolls');
+    const snap=await (REVIEW ? col.where('locked','==',true) : col).get();
     snap.forEach(d=>{ months[d.id]=d.data(); });
     loaded=true;
     const ks=Object.keys(months).sort();
+    if(REVIEW){
+      if(ks.length) openMonth(ks[ks.length-1]);
+      else { $('panel-payroll').innerHTML='<p class="pr-note">目前沒有已鎖定的月份。伊斯坦堡中心鎖定當月薪資後，這裡就會出現。</p>'; }
+      loading=false; return;
+    }
     const cur=currentYm();
     if(ks.length) openMonth(cur);   // 本月還沒有資料時，自動沿用上個月的人員建立
     else { S={month:cur,rate:'',extra:'',locked:false,set:{...DEF_SET},people:[]}; renderAllPr(); status('還沒有資料：可以按下方「匯入備份」，或直接新增人員'); }
   }catch(e){
     console.error('[payroll load]',e);
-    status(e&&e.code==='permission-denied'?'沒有權限讀取薪資資料（請確認 Firestore 規則已更新）':'讀取失敗，請重新整理');
+    status(REVIEW&&e&&e.code==='permission-denied'?'這個帳號沒有覆核權限，請聯絡伊斯坦堡中心 Eva':e&&e.code==='permission-denied'?'沒有權限讀取薪資資料（請確認 Firestore 規則已更新）':'讀取失敗，請重新整理');
   }
   loading=false;
 }

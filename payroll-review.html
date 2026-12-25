@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>薪資覆核｜伊斯坦堡台灣貿易中心</title>
+<style>
+  :root{ --ink:#0f1f36; --line:#d8dee6; --field-line:#7f8b99; --navy:#0b3a7a; --navy-soft:#e7edf5; --good:#216b42; --bad:#b03024; }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ margin:0; background:#eef4fb; color:var(--ink); font:15px/1.6 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif; }
+  main{ max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
+  header{ display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  h1{ font-size:20px; margin:0; color:var(--navy); }
+  .who{ font-size:13px; color:#5b6b7b; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; }
+  .login{ max-width:400px; margin:7vh auto 0; }
+  .login h1{ margin-bottom:4px; }
+  .login label{ display:block; font-size:13px; color:#5b6b7b; margin-top:14px; }
+  .login input{ width:100%; font:inherit; font-size:16px; padding:10px 12px; margin-top:4px; border:1px solid var(--field-line); border-radius:8px; }
+  button{ font:inherit; font-weight:700; border-radius:8px; border:0; cursor:pointer; min-height:40px; padding:8px 16px; }
+  .primary{ background:var(--navy); color:#fff; width:100%; margin-top:18px; min-height:44px; }
+  .link{ background:none; color:var(--navy); text-decoration:underline; font-weight:400; font-size:14px; padding:8px 0; }
+  .btn-mini{ font-size:13px; background:var(--navy-soft); color:var(--navy); border:1px solid var(--line); }
+  button:focus-visible,input:focus-visible,select:focus-visible{ outline:3px solid #1d5fd1; outline-offset:1px; }
+  button:disabled{ opacity:.6; cursor:default; }
+  .msg{ font-size:14px; min-height:22px; margin:10px 0 0; color:var(--bad); }
+  .msg.ok{ color:var(--good); }
+  .hint{ font-size:13px; color:#5b6b7b; margin:6px 0 0; }
+  .section-title{ font-size:15px; font-weight:800; margin:0 0 14px; }
+  .divider{ height:1px; background:var(--line); margin:20px 0; }
+  /* 以下 .pr 樣式跟 index.html 相同 */
+  .pr label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5b6b7b}
+  .pr input:not([type=checkbox]),.pr select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 9px;min-height:40px;width:100%}
+  .pr input.pr-auto{background:var(--navy-soft);color:var(--navy);font-weight:700}
+  .pr-lock{font-size:12px;font-weight:400;color:#5b6b7b;margin-left:8px}
+  .pr-rate{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;background:var(--navy-soft);padding:14px;border-radius:10px}
+  .pr-note{color:#5b6b7b;font-size:12px;margin:6px 0 0}
+  .pr-note a{color:var(--navy)}
+  .pr-warn{color:var(--bad);font-size:13px;margin:8px 0 0}
+  .pr .pr-chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+  .pr-lockrow{margin-top:10px}
+  .pr-pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .pr-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+  .pr-card.soft{background:var(--navy-soft)}
+  .pr-card small{color:#5b6b7b;font-size:12px;display:block}
+  .pr-big{font-size:22px;font-weight:800;color:var(--bad);margin:4px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .pr .pr-file{cursor:pointer;display:inline-flex;flex-direction:row;align-items:center;font-size:12px;color:var(--navy)}
+  .pr-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+  .pr-person{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:9px;align-content:start;background:#fff}
+  .pr-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .pr-att{font-size:12px;color:var(--navy);background:var(--navy-soft);border-radius:6px;padding:7px 9px;line-height:1.5}
+  .pr-att.off{color:#5b6b7b;background:#f4f6f9}
+  .pr-ot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:5px;align-items:end;margin-top:6px}
+  .pr-rm{justify-self:start}
+  .pr-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .pr-table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+  .pr-table th,.pr-table td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-table th:first-child,.pr-table td:first-child{text-align:left;white-space:normal;min-width:200px;position:sticky;left:0;background:#fff}
+  .pr-table thead th{background:var(--navy-soft)}
+  .pr-table tr.key td{font-weight:800;color:var(--bad)}
+  .pr-table tr.sec td{background:#f4f6f9;font-weight:700;color:#5b6b7b;text-align:left}
+  .pr-sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;max-width:620px;font-size:14px}
+  .pr-sum .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-sum .tot{font-weight:800;border-top:1px solid var(--line);padding-top:6px}
+  .pr-details{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .pr-details summary{cursor:pointer;font-weight:700}
+  .pr-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+  .pr-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 15px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+  @media(max-width:600px){.pr-ot{grid-template-columns:repeat(3,minmax(0,1fr))}.pr-ot .lab{grid-column:1/-1}}
+  /* 唯讀：隱藏編輯用的按鈕，數字維持清楚 */
+  .pr-ro .pr-edit{ display:none !important; }
+  .pr.pr-ro input:not([type=checkbox]):disabled,.pr.pr-ro select:disabled{ background:#f4f6f9; color:var(--ink); -webkit-text-fill-color:var(--ink); opacity:1; }
+  .pr.pr-ro .pr-ot{ grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <p id="boot" class="hint">連線中…</p>
+
+  <form id="login" class="card login" hidden>
+    <h1>薪資覆核</h1>
+    <p class="hint">伊斯坦堡台灣貿易中心・總部會計專用（唯讀）</p>
+    <label for="email">公司 Email</label><input id="email" type="email" autocomplete="username" required>
+    <label for="pw">密碼</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="primary" id="loginBtn">登入</button>
+    <button type="button" class="link" id="forgot">第一次使用或忘記密碼：寄設定密碼的信給我</button>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </form>
+
+  <section id="verify" class="card login" hidden>
+    <h1>請先驗證信箱</h1>
+    <p class="hint">薪資資料只開放給驗證過的公司信箱。按下面的按鈕，到信箱點驗證連結，再回來按「我已驗證」。</p>
+    <button class="primary" id="sendVerify">寄驗證信</button>
+    <button type="button" class="link" id="verified">我已驗證，重新檢查</button><br>
+    <button type="button" class="link" data-out>登出</button>
+    <p class="msg" id="verifyMsg" role="status"></p>
+  </section>
+
+  <section id="app" hidden>
+    <header><h1>伊斯坦堡台灣貿易中心 薪資覆核</h1><div class="who"><span id="who"></span><button class="btn-mini" data-out>登出</button></div></header>
+    <div class="card" id="panel-payroll"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* 總部會計的薪資覆核頁。看得到什麼由 firestore.rules 決定，這一頁沒有任何薪資數字。 */
+window.PAYROLL_REVIEW=true;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDau5hZr9h9Iqt_JfLWH8VtQVHw-0fb4to",
+  authDomain: "office-checkin-855a6.firebaseapp.com",
+  databaseURL: "https://office-checkin-855a6-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "office-checkin-855a6",
+  storageBucket: "office-checkin-855a6.firebasestorage.app",
+  messagingSenderId: "507140006307",
+  appId: "1:507140006307:web:bf51eccf49377e1bb4fa16"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+const AUTH=firebase.auth();
+const EMPLOYEES={};   // payroll.js 需要；覆核頁不讀員工資料
+const OWNER='evatzeng@taitra.org.tw';   // Eva 可以用自己的帳號打開，預覽總部看到的畫面
+</script>
+<script src="payroll.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const show=id=>['boot','login','verify','app'].forEach(x=>{ el(x).hidden = x!==id; });
+const say=(id,t,ok)=>{ el(id).textContent=t; el(id).className='msg'+(ok?' ok':''); };
+const netErr=e=>e&&e.code==='auth/network-request-failed';
+
+async function enter(user){
+  if(!user){ payrollSignOut(); show('login'); return; }
+  const mail=(user.email||'').toLowerCase();
+  if(!user.emailVerified && mail!==OWNER){ show('verify'); return; }
+  try{ await user.getIdToken(true); }catch(e){ console.error('[token]',e); }   // 剛驗證完信箱時要換新的憑證
+  el('who').textContent=mail; show('app'); payrollOpen();
+}
+AUTH.onAuthStateChanged(enter);
+
+el('login').addEventListener('submit',async e=>{
+  e.preventDefault(); say('loginMsg',''); el('loginBtn').disabled=true;
+  try{ await AUTH.signInWithEmailAndPassword(el('email').value.trim().toLowerCase(),el('pw').value); }
+  catch(err){ console.error('[login]',err); say('loginMsg',netErr(err)?'網路連線失敗，請再試一次':err.code==='auth/too-many-requests'?'嘗試太多次，請稍後再試':'Email 或密碼不正確'); }
+  el('pw').value=''; el('loginBtn').disabled=false;
+});
+el('forgot').addEventListener('click',async()=>{
+  const mail=el('email').value.trim().toLowerCase();
+  if(!mail.includes('@')){ say('loginMsg','請先在上面填公司 Email'); el('email').focus(); return; }
+  try{ await AUTH.sendPasswordResetEmail(mail); }
+  catch(err){ console.error('[reset]',err); if(netErr(err)){ say('loginMsg','網路連線失敗，請再試一次'); return; } }
+  say('loginMsg','如果這個 Email 有帳號，設定密碼的信已經寄出。沒收到請看垃圾郵件匣。',true);
+});
+el('sendVerify').addEventListener('click',async()=>{
+  try{ await AUTH.currentUser.sendEmailVerification(); say('verifyMsg','驗證信已寄出，沒收到請看垃圾郵件匣。',true); }
+  catch(err){ console.error('[verify]',err); say('verifyMsg',err.code==='auth/too-many-requests'?'剛剛已經寄過，請稍後再試':'寄送失敗，請再試一次'); }
+});
+el('verified').addEventListener('click',async()=>{
+  try{ await AUTH.currentUser.reload(); }catch(err){ say('verifyMsg','檢查失敗，請再試一次'); return; }
+  if(AUTH.currentUser.emailVerified) enter(AUTH.currentUser); else say('verifyMsg','還沒有驗證完成，請先點信裡的連結');
+});
+document.querySelectorAll('[data-out]').forEach(b=>b.addEventListener('click',()=>AUTH.signOut()));
+</script>
+</body>
+</html>
