@@ -110,10 +110,13 @@ function syncAuto(){
 
 /* ---------- 計算（跟原本的薪資計算頁相同） ---------- */
 function otUSD(p,o){if(o.usd!==''&&o.usd!=null)return Math.round(n(o.usd));const hr=n(p.salary)/30/8;return Math.round(hr*(1.5*n(o.n)+2*n(o.h)))}
+/* 駐外人員月薪可以填淨額（總部 2026-12 起）：稅前 = 淨額 ÷ (1 − 員工自付 %)，分以下捨去（跟 Excel 一致），印花稅另由本人轉入 */
+function isNet(p){ return p.type!=='local' && !!p.netSal; }
+function toGross(p,usd){ return isNet(p) ? Math.floor(n(usd)/(1-n(p.retired?S.set.eeR:S.set.eeN)/100)*100+1e-6)/100 : n(usd); }
 function calc(p){
   const R=n(S.rate),s=S.set,loc=p.type==='local';
-  const salUSD=n(p.salary)*n(p.paid)/30,salTL=salUSD*R;
-  const bonusUSD=n(p.bonus),bonusTL=bonusUSD*R;   // 加發月薪（ikramiye）：不按天數比例，計入 SGK 基數與印花稅
+  const salUSD=toGross(p,p.salary)*n(p.paid)/30,salTL=salUSD*R;
+  const bonusUSD=toGross(p,p.bonus),bonusTL=bonusUSD*R;   // 加發月薪（ikramiye）：不按天數比例，計入 SGK 基數與印花稅
   const lunchUSD=loc?n(p.work)*s.lunchUSD:0,lunchTL=lunchUSD*R;
   const lunchEx=loc?Math.min(n(p.work)*s.lunchEx,lunchTL):0;
   const transTL=loc&&p.trans?s.transport*n(p.paid)/30:0;
@@ -123,7 +126,7 @@ function calc(p){
   const er=base*(p.retired?s.erR:s.erN)/100,ee=base*(p.retired?s.eeR:s.eeN)/100;
   const stamp=Math.max(0,taxable*s.stampRate/100-s.stampEx);
   const net=gross-ee-stamp;
-  return {salUSD,salTL,bonusUSD,bonusTL,payUSD:salUSD+bonusUSD,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
+  return {salUSD,salTL,bonusUSD,bonusTL,payUSD:isNet(p)?n(p.salary)*n(p.paid)/30+n(p.bonus):salUSD+bonusUSD,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
     refund:ee+(p.stampSelf===false?0:stamp)};
 }
 
@@ -216,17 +219,19 @@ function renderPeople(){
     const linked=loc && p.empId && EMPLOYEES[p.empId];
     const autoOn=loc && p.auto && linked && !S.locked;
     const a=linked?attFor(p.empId,S.month):null;
+    const netRow=loc?'':`<label class="pr-chk"><input type="checkbox" data-k="netSal"${p.netSal?' checked':''}> 月薪填的是淨額（net），自動換算稅前</label>${isNet(p)?`<div class="pr-att" data-gross>稅前 gross：US$ ${f2(toGross(p,p.salary))}</div>`:''}`;
     return `<div class="pr-person" data-i="${i}">
       <div class="pr-row"><label>姓名<input data-k="name" value="${esc(p.name)}"></label>
         <label>身分<select data-k="type"><option value="local"${loc?' selected':''}>當地雇員（發 TL）</option><option value="expat"${loc?'':' selected'}>駐外人員（發 USD）</option></select></label></div>
       ${loc&&!REVIEW?`<div class="pr-row"><label>打卡系統的員工<select data-k="empId">${empOptions(p.empId)}</select></label>
         <label class="pr-chk" style="align-self:end"><input type="checkbox" data-k="auto"${p.auto?' checked':''}${linked?'':' disabled'}> 天數依打卡自動帶入</label></div>`:''}
       <div class="pr-row"><label>加發月薪 USD（ikramiye）<input data-k="bonus" type="number" step="0.01" inputmode="decimal" value="${esc(p.bonus)}" placeholder="0"></label><span></span></div>
-      <div class="pr-row"><label>月薪 USD（gross）<input data-k="salary" type="number" step="0.01" inputmode="decimal" value="${esc(p.salary)}"></label>
+      <div class="pr-row"><label>月薪 USD（${isNet(p)?'淨額 net':'稅前 gross'}）<input data-k="salary" type="number" step="0.01" inputmode="decimal" value="${esc(p.salary)}"></label>
         <label>計薪天數（/30）<input data-k="paid" type="number" step="0.01" inputmode="decimal" value="${esc(p.paid)}"${autoOn?' readonly class="pr-auto"':''}></label></div>
       ${loc?`<div class="pr-row"><label>午餐津貼天數<input data-k="work" type="number" step="1" inputmode="numeric" value="${esc(p.work)}"${autoOn?' readonly class="pr-auto"':''}></label>
         <label class="pr-chk" style="align-self:end"><input type="checkbox" data-k="trans"${p.trans?' checked':''}> 領交通補助</label></div>
         ${a?`<div class="pr-att${autoOn?'':' off'}" data-att="${i}">${esc(attNote(a))}${autoOn?'':`<br><span>打卡算出：計薪 ${a.paid} 天、午餐 ${a.work} 天${S.locked?'（本月已鎖定，沒有套用）':'（沒有勾自動帶入，沒有套用）'}</span>`}</div>`:''}`:''}
+      ${netRow}
       <div class="pr-row"><label class="pr-chk"><input type="checkbox" data-k="retired"${p.retired?' checked':''}> 退休（SGK 費率不同）</label>
         ${loc?'':`<label class="pr-chk"><input type="checkbox" data-k="stampSelf"${p.stampSelf===false?'':' checked'}> 印花稅也由本人轉入</label>`}</div>
       ${loc?`<div><b style="font-size:13px">加班</b>
@@ -250,7 +255,7 @@ function renderResults(){
   const taxF=hasBonus?'(1-1)+(1-3)+(2-1)+(3)+(4-1)−(2-2)':'(1-1)+(2-1)+(3)+(4-1)−(2-2)';
   $('prPay').innerHTML=P.map((p,i)=>{const r=rs[i];return p.type==='local'
     ?`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">₺ ${f2(r.net)}</div><small>實發 TL ≈ US$ ${f2(r.netUSD)}</small></div>`
-    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.payUSD)}</div><small>發 USD；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
+    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.payUSD)}</div><small>發 USD${isNet(p)?'（淨額）':''}；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
     +`<div class="pr-card soft"><b>當地雇員 TL 合計</b><div class="pr-big">₺ ${f2(P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].net:0),0))}</div><small>匯率 ${R?R:'—'}</small></div>`;
   const cols=P.map(p=>`<th>${esc(p.name)}${p.retired?'<br><span class="pr-note">Retired</span>':''}</th>`).join('');
   const L=(lab,k,cls='')=>`<tr class="${cls}"><td>${lab}</td>${rs.map(r=>`<td>${f2(r[k])}</td>`).join('')}<td>${f2(sum(k))}</td></tr>`;
@@ -377,7 +382,8 @@ function wire(){
       p[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
       if(k==='type'){ if(p.type==='local'){p.trans=true;p.work=p.work||0;p.ot=p.ot||[];p.empId=p.empId||guessEmp(p.name);p.auto=!!p.empId}else{p.auto=false} }
       if(k==='empId'){ p.auto=!!p.empId; }
-      if(k==='type'||k==='empId'||k==='auto'){ syncAuto(); renderPeople(); }
+      if(k==='salary'||k==='retired'){ const g=card.querySelector('[data-gross]'); if(g) g.textContent='稅前 gross：US$ '+f2(toGross(p,p.salary)); }
+      if(k==='type'||k==='empId'||k==='auto'||k==='netSal'){ syncAuto(); renderPeople(); }
     }
     changed();
   });
