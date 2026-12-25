@@ -164,8 +164,21 @@ function buildPanel(){
 
     <div class="divider"></div>
     <p class="section-title">社保費計算方式</p>
-    <div class="pr-sum" id="prSgk"></div>
-    <label style="max-width:300px;margin-top:12px">另需繳納文書稅、教育捐及特別捐（TL）<input id="prExtra" type="number" step="0.01" inputmode="decimal"></label>
+    <style>
+      .pr-sgk{border-collapse:collapse;width:100%;max-width:760px;font-size:14px}
+      .pr-sgk td{padding:8px 10px;vertical-align:middle}
+      .pr-sgk .num{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+      .pr-sgk .memo{font-size:13px;color:#4a5968}
+      .pr-sgk .a td{background:#e4dfec}.pr-sgk .b td{background:#daeef3}.pr-sgk .c td{background:#fde9d9}.pr-sgk .d td{background:#ebf1de}
+      .pr-sgk .sum td:first-child{text-align:right;font-weight:700}
+      .pr-sgk .hl{background:#ffff00;color:#c00000}
+      .pr-sgk .red{color:#c00000;font-weight:700}
+    </style>
+    <div style="overflow-x:auto"><table class="pr-sgk" id="prSgk"></table></div>
+    <div class="pr-row" style="max-width:620px;margin-top:12px">
+    <label>SGK 扣款日<input id="prDeduct" type="date"></label>
+    <label>另需繳納文書稅、教育捐及特別捐（TL）<input id="prExtra" type="number" step="0.01" inputmode="decimal"></label>
+    </div>
 
     <div class="divider"></div>
     <details class="pr-details">
@@ -259,18 +272,22 @@ function renderResults(){
     ${sec('Net')}
     ${L('10 Net salary TL₺','net','key')}${L('10 Net salary US$','netUSD')}
     </tbody>`;
-  const ex=P.reduce((a,p,i)=>a+(p.type==='expat'?rs[i].tot:0),0),
-        ler=P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].er:0),0),
-        lee=P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].ee:0),0);
-  $('prSgk').innerHTML=`<span>① 本會負擔駐外人員報銷額</span><span class="num">₺ ${f2(ex)}</span>
-    <span>② 本會負擔當地雇員報銷額</span><span class="num">₺ ${f2(ler)}</span>
-    <span>③ 當地雇員社保費自付額</span><span class="num">₺ ${f2(lee)}</span>
-    <span class="tot">以上總計繳款 ①+②+③</span><span class="num tot">₺ ${f2(ex+ler+lee)}</span>
-    <span>本會報銷金額 ①+②（總繳款 − 當地雇員自付額）</span><span class="num">₺ ${f2(ex+ler)}</span>
-    <span>另需繳納文書稅、教育捐及特別捐</span><span class="num">₺ ${f2(n(S.extra))}</span>`;
+  /* 社保費：總部的格式。駐外人員自付額不入駐外系統，由總部核增付給個人，所以不算進本會報銷金額 */
+  const part=(type,k)=>P.reduce((a,p,i)=>a+(p.type===type?rs[i][k]:0),0);
+  const s1=part('expat','er'), s2=part('expat','ee'), s3=part('local','er'), s4=part('local','ee'), all=s1+s2+s3+s4;
+  const dd=/^\d{4}-(\d{2})-(\d{2})$/.exec(S.deductDate||'');
+  const row=(c,lab,v,memo='')=>`<tr class="${c}"><td>${lab}</td><td class="num">${f2(v)}</td><td>里拉</td><td class="memo">${memo}</td></tr>`;
+  $('prSgk').innerHTML='<tbody>'
+    +row('a','① 本會負擔駐外人員報銷額：',s1)
+    +row('b','② 駐外人員自付額：',s2,'不入駐外系統，記得要核增付給個人')
+    +row('c','③ 本會負擔當地雇員報銷額：',s3)
+    +row('d','④ 當地雇員社保費自付額：',s4)
+    +`<tr class="sum"><td>以上總計繳款①+②+③+④：</td><td class="num hl">${f2(all)}</td><td colspan="2">（另需繳納文書稅、教育捐及特別捐 <span class="red">${f2(n(S.extra))}</span> TL）</td></tr>
+    <tr class="sum"><td>本會報銷金額①+③：</td><td class="num">${f2(s1+s3)}</td><td colspan="2"></td></tr>
+    <tr class="sum"><td>扣款</td><td class="num hl">${f2(all)}</td><td colspan="2" class="red">${dd?`${+dd[1]}/${+dd[2]} 扣款`:''}</td></tr></tbody>`;
 }
 function renderAllPr(){
-  $('prMonth').value=S.month||''; $('prRate').value=S.rate||''; $('prExtra').value=S.extra||'';
+  $('prMonth').value=S.month||''; $('prRate').value=S.rate||''; $('prExtra').value=S.extra||''; $('prDeduct').value=S.deductDate||'';
   $('prLocked').checked=!!S.locked;
   renderSettings(); syncAuto(); renderPeople(); renderResults(); fillSaved();
   if(REVIEW) document.querySelectorAll('.pr input,.pr select').forEach(el=>{ if(el.id!=='prSaved') el.disabled=true; });
@@ -338,6 +355,7 @@ function wire(){
   $('prMonth').addEventListener('change',e=>{const m=e.target.value;if(/^\d{4}-\d{2}$/.test(m)&&m!==S.month)openMonth(m)});
   $('prSaved').addEventListener('change',e=>{const m=e.target.value;if(m&&m!==S.month)openMonth(m)});
   $('prRate').addEventListener('input',e=>{S.rate=e.target.value;changed()});
+  $('prDeduct').addEventListener('input',e=>{S.deductDate=e.target.value;changed()});   // 不會帶到下個月
   $('prExtra').addEventListener('input',e=>{S.extra=e.target.value;changed()});
   $('prLocked').addEventListener('change',e=>{S.locked=e.target.checked; syncAuto(); renderPeople(); changed();});
   $('prSettings').addEventListener('input',e=>{
