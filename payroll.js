@@ -110,9 +110,9 @@ function syncAuto(){
 
 /* ---------- 計算（跟原本的薪資計算頁相同） ---------- */
 function otUSD(p,o){if(o.usd!==''&&o.usd!=null)return Math.round(n(o.usd));const hr=n(p.salary)/30/8;return Math.round(hr*(1.5*n(o.n)+2*n(o.h)))}
-/* 駐外人員月薪可以填淨額（總部 2026-12 起）：稅前 = 淨額 ÷ (1 − 員工自付 %)，分以下捨去（跟 Excel 一致），印花稅另由本人轉入 */
+/* 駐外人員月薪可以填淨額（總部 2026-12 起）：稅前 = 淨額 ÷ (1 − 員工自付 %)。印花稅另外處理，不從淨額扣，所以 Net salary 正好等於填的淨額 */
 function isNet(p){ return p.type!=='local' && !!p.netSal; }
-function toGross(p,usd){ return isNet(p) ? Math.floor(n(usd)/(1-n(p.retired?S.set.eeR:S.set.eeN)/100)*100+1e-6)/100 : n(usd); }
+function toGross(p,usd){ return isNet(p) ? n(usd)/(1-n(p.retired?S.set.eeR:S.set.eeN)/100) : n(usd); }
 function calc(p){
   const R=n(S.rate),s=S.set,loc=p.type==='local';
   const salUSD=toGross(p,p.salary)*n(p.paid)/30,salTL=salUSD*R;
@@ -125,7 +125,7 @@ function calc(p){
   const base=Math.min(taxable,s.ceiling);
   const er=base*(p.retired?s.erR:s.erN)/100,ee=base*(p.retired?s.eeR:s.eeN)/100;
   const stamp=Math.max(0,taxable*s.stampRate/100-s.stampEx);
-  const net=gross-ee-stamp;
+  const net=gross-ee-(isNet(p)?0:stamp);
   return {salUSD,salTL,bonusUSD,bonusTL,payUSD:isNet(p)?n(p.salary)*n(p.paid)/30+n(p.bonus):salUSD+bonusUSD,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
     refund:ee+(p.stampSelf===false?0:stamp)};
 }
@@ -275,7 +275,7 @@ function renderResults(){
     ${L(`8 Total SGK premium<br><span class="pr-note">(6) + (7)</span>`,'tot')}
     ${L(`9 Stamp Tax TL₺<br><span class="pr-note">[ ${taxF} ] × ${pct(S.set.stampRate)} − ₺${f2(n(S.set.stampEx))}（不受 SGK 上限影響，最低 0）</span>`,'stamp')}
     ${sec('Net')}
-    ${L('10 Net salary TL₺','net','key')}${L('10 Net salary US$','netUSD')}
+    ${L('10 Net salary TL₺'+(P.some(isNet)?'<br><span class="pr-note">駐外人員為淨額，未扣 (9) 印花稅</span>':''),'net','key')}${L('10 Net salary US$','netUSD')}
     </tbody>`;
   /* 社保費：總部的格式。駐外人員自付額不入駐外系統，由總部核增付給個人，所以不算進本會報銷金額 */
   const part=(type,k)=>P.reduce((a,p,i)=>a+(p.type===type?rs[i][k]:0),0);
