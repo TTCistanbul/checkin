@@ -277,7 +277,9 @@ function renderResults(){
     ${sec('Net')}
     ${L('10 Net salary TL₺'+(P.some(isNet)?'<br><span class="pr-note">駐外人員為淨額，未扣 (9) 印花稅</span>':''),'net','key')}${L('10 Net salary US$','netUSD')}
     </tbody>`;
-  /* 社保費：總部的格式。駐外人員自付額不入駐外系統，由總部核增付給個人，所以不算進本會報銷金額 */
+  /* 社保費：總部的格式。
+     駐外人員發淨額（2026-12 起）：自付額已從薪資扣除，由中心代繳，列入經常費報銷 → ①+②+③
+     以前發稅前薪水：自付額由總部核增付給個人，不算進本會報銷金額 → ①+③ */
   const ex=P.filter(p=>p.type==='expat'), netAll=ex.length>0 && ex.every(isNet);
   const part=(type,k)=>P.reduce((a,p,i)=>a+(p.type===type?rs[i][k]:0),0);
   const s1=part('expat','er'), s2=part('expat','ee'), s3=part('local','er'), s4=part('local','ee'), all=s1+s2+s3+s4;
@@ -285,11 +287,11 @@ function renderResults(){
   const row=(c,lab,v,memo='')=>`<tr class="${c}"><td>${lab}</td><td class="num">${f2(v)}</td><td>里拉</td><td class="memo">${memo}</td></tr>`;
   $('prSgk').innerHTML='<tbody>'
     +row('a','① 本會負擔駐外人員報銷額：',s1)
-    +row('b','② 駐外人員自付額：',s2,netAll?'已從駐外人員薪資扣除（發淨額），個人不用轉入，也不核增給個人':'不入駐外系統，記得要核增付給個人')
+    +row('b','② 駐外人員自付額：',s2,netAll?'已從駐外人員薪資扣除（發淨額），列入經常費報銷，不核增給個人':'不入駐外系統，記得要核增付給個人')
     +row('c','③ 本會負擔當地雇員報銷額：',s3)
     +row('d','④ 當地雇員社保費自付額：',s4)
     +`<tr class="sum"><td>以上總計繳款①+②+③+④：</td><td class="num hl">${f2(all)}</td><td colspan="2">（另需繳納文書稅、教育捐及特別捐 <span class="red">${f2(n(S.extra))}</span> TL）</td></tr>
-    <tr class="sum"><td>本會報銷金額①+③：</td><td class="num">${f2(s1+s3)}</td><td colspan="2"></td></tr>
+    <tr class="sum"><td>本會報銷金額${netAll?'①+②+③':'①+③'}：</td><td class="num">${f2(s1+s3+(netAll?s2:0))}</td><td colspan="2"></td></tr>
     <tr class="sum"><td>扣款</td><td class="num hl">${f2(all)}</td><td colspan="2" class="red">${dd?`${+dd[1]}/${+dd[2]} 扣款`:''}</td></tr></tbody>`;
 }
 function renderAllPr(){
