@@ -127,7 +127,7 @@ function calc(p){
   const stamp=Math.max(0,taxable*s.stampRate/100-s.stampEx);
   const net=gross-ee-(isNet(p)?0:stamp);
   return {salUSD,salTL,bonusUSD,bonusTL,payUSD:isNet(p)?n(p.salary)*n(p.paid)/30+n(p.bonus):salUSD+bonusUSD,lunchUSD,lunchTL,lunchEx,transTL,ot,otTL,gross,base,er,ee,tot:er+ee,stamp,net,netUSD:R?net/R:0,
-    refund:ee+(p.stampSelf===false?0:stamp)};
+    refund:(isNet(p)?0:ee)+(p.stampSelf===false?0:stamp)};
 }
 
 /* ---------- 版面 ---------- */
@@ -255,7 +255,7 @@ function renderResults(){
   const taxF=hasBonus?'(1-1)+(1-3)+(2-1)+(3)+(4-1)−(2-2)':'(1-1)+(2-1)+(3)+(4-1)−(2-2)';
   $('prPay').innerHTML=P.map((p,i)=>{const r=rs[i];return p.type==='local'
     ?`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">₺ ${f2(r.net)}</div><small>實發 TL ≈ US$ ${f2(r.netUSD)}</small></div>`
-    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.payUSD)}</div><small>發 USD${isNet(p)?'（淨額）':''}；應轉入中心 ₺ ${f2(r.refund)}</small></div>`}).join('')
+    :`<div class="pr-card"><b>${esc(p.name)}</b><div class="pr-big">US$ ${f2(r.payUSD)}</div><small>發 USD${isNet(p)?'（淨額，15% 已扣）；印花稅應轉入中心':'；應轉入中心'} ₺ ${f2(r.refund)}</small></div>`}).join('')
     +`<div class="pr-card soft"><b>當地雇員 TL 合計</b><div class="pr-big">₺ ${f2(P.reduce((a,p,i)=>a+(p.type==='local'?rs[i].net:0),0))}</div><small>匯率 ${R?R:'—'}</small></div>`;
   const cols=P.map(p=>`<th>${esc(p.name)}${p.retired?'<br><span class="pr-note">Retired</span>':''}</th>`).join('');
   const L=(lab,k,cls='')=>`<tr class="${cls}"><td>${lab}</td>${rs.map(r=>`<td>${f2(r[k])}</td>`).join('')}<td>${f2(sum(k))}</td></tr>`;
@@ -278,13 +278,14 @@ function renderResults(){
     ${L('10 Net salary TL₺'+(P.some(isNet)?'<br><span class="pr-note">駐外人員為淨額，未扣 (9) 印花稅</span>':''),'net','key')}${L('10 Net salary US$','netUSD')}
     </tbody>`;
   /* 社保費：總部的格式。駐外人員自付額不入駐外系統，由總部核增付給個人，所以不算進本會報銷金額 */
+  const ex=P.filter(p=>p.type==='expat'), netAll=ex.length>0 && ex.every(isNet);
   const part=(type,k)=>P.reduce((a,p,i)=>a+(p.type===type?rs[i][k]:0),0);
   const s1=part('expat','er'), s2=part('expat','ee'), s3=part('local','er'), s4=part('local','ee'), all=s1+s2+s3+s4;
   const dd=/^\d{4}-(\d{2})-(\d{2})$/.exec(S.deductDate||'');
   const row=(c,lab,v,memo='')=>`<tr class="${c}"><td>${lab}</td><td class="num">${f2(v)}</td><td>里拉</td><td class="memo">${memo}</td></tr>`;
   $('prSgk').innerHTML='<tbody>'
     +row('a','① 本會負擔駐外人員報銷額：',s1)
-    +row('b','② 駐外人員自付額：',s2,'不入駐外系統，記得要核增付給個人')
+    +row('b','② 駐外人員自付額：',s2,netAll?'已從駐外人員薪資扣除（發淨額），個人不用轉入，也不核增給個人':'不入駐外系統，記得要核增付給個人')
     +row('c','③ 本會負擔當地雇員報銷額：',s3)
     +row('d','④ 當地雇員社保費自付額：',s4)
     +`<tr class="sum"><td>以上總計繳款①+②+③+④：</td><td class="num hl">${f2(all)}</td><td colspan="2">（另需繳納文書稅、教育捐及特別捐 <span class="red">${f2(n(S.extra))}</span> TL）</td></tr>
